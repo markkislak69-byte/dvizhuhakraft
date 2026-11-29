@@ -6,7 +6,7 @@ function createWindow() {
     height: 600,
     title: 'Движуха Крафт Лаунчер'
   });
-  win.loadURL('https://example.com');
+  win.loadURL('https://markkislak69-byte.github.io/dvizhuhakraft/');
 }
 
 app.whenReady().then(() => {

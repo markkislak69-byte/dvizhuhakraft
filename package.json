@@ -25,17 +25,19 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "com.dvizhuhakraft.app",
-    "productName": "DvizhuhaKraft", 
-    "publish": null,
-    "directories": {
-      "output": "dist"
-    },
-    "mac": {
-      "target": "dmg"
-    },
-    "win": {
-      "target": "nsis"
-    }
+  "appId": "com.dvizhuhakraft.app",
+  "productName": "DvizhuhaKraft",
+  "publish": null,
+  "directories": {
+    "output": "dist"
+  },
+  "mac": {
+    "target": "dmg",
+    "artifactName": "${productName}-${version}-mac-${arch}.${ext}"
+  },
+  "win": {
+    "target": "nsis",
+    "artifactName": "${productName}-${version}-windows-${arch}.${ext}"
   }
+}
 }

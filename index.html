@@ -5,7 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Скачать лаунчер</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; } 
+    <script>
+  // Определяем файл в зависимости от системы
+  let fileName;
+
+  if (process.platform === 'darwin') {
+    // macOS: проверяем, реальный ли это Apple Silicon
+    // (даже если приложение запущено через Rosetta)
+    try {
+      const { execSync } = require('child_process');
+      const isArm = execSync('sysctl -n hw.optional.arm64').toString().trim() === '1';
+      fileName = isArm ? 'Launcher-mac-arm64.dmg' : 'Launcher-mac-x64.dmg';
+    } catch {
+      fileName = 'Launcher-mac.dmg';
+    }
+  } else if (process.platform === 'win32') {
+    fileName = 'Launcher.exe';
+  } else if (process.platform === 'linux') {
+    fileName = 'Launcher-linux.AppImage';
+  } else {
+    fileName = 'Launcher.exe'; // запасной вариант
+  }
+
+  // Подставляем ссылку на кнопку (название id поменяй на своё)
+  const btn = document.getElementById('download-btn');
+  if (btn) {
+    btn.href =  + fileName;https://markkislak69-byte.github.io/dvizhuhakraft/
+  }
+</script>
     body {
       font-family: Arial, sans-serif;
       background: #0f0f1a;
