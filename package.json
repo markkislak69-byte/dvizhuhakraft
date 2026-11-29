@@ -26,7 +26,8 @@
   },
   "build": {
     "appId": "com.dvizhuhakraft.app",
-    "productName": "DvizhuhaKraft",
+    "productName": "DvizhuhaKraft", 
+    "publish": null
     "directories": {
       "output": "dist"
     },
