@@ -1,0 +1,27 @@
+{
+  "name": "dvizhuhakraft",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/markkislak69-byte/dvizhuhakraftexe.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/markkislak69-byte/dvizhuhakraftexe/issues"
+  },
+  "homepage": "https://github.com/markkislak69-byte/dvizhuhakraftexe#readme",
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}
