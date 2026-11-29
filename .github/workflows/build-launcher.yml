@@ -26,3 +26,33 @@ jobs:
         with:
           name: launcher-windows
           path: dist/
+          name: Build Windows Launcher
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build .exe
+        run: npm run build -- --publish never
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dvizhuha-kraft-windows
+          path: dist/*.exe
+          if-no-files-found: error
