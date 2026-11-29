@@ -1,7 +1,7 @@
 {
   "name": "dvizhuhakraft",
   "version": "1.0.0",
-  "description": "",
+  "description": "DvizhuhaKraft launcher",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -13,7 +13,7 @@
     "url": "git+https://github.com/markkislak69-byte/dvizhuhakraftexe.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "Akov",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
@@ -23,5 +23,18 @@
   "devDependencies": {
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.dvizhuhakraft.app",
+    "productName": "DvizhuhaKraft",
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "win": {
+      "target": "nsis"
+    }
   }
 }
