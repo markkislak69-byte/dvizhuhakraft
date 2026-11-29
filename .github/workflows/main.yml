@@ -1,41 +1,30 @@
-name: Build Launcher
+name: Build Windows Launcher
 
-on:
+"on":
   push:
-    branches: [main]
+    branches: [main, master]
   workflow_dispatch:
 
 jobs:
-  build-electron:
+  build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 18
           cache: npm
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm install
 
-      - run: npm run build
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Build .exe
+        run: npm run build -- --publish never
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: launcher-windows
-          path: dist/
-
-npm run build запустит electron-builder. Результат он по умолчанию кладёт в dist/ — если в конфиге electron-builder указана другая папка (release/, out/), поменяй path в upload-artifact соответственно.
-
-Переменная CSC_IDENTITY_AUTO_DISCOVERY: "false" отключает попытку подписать exe сертификатом — на CI-раннере без сертификата билд обычно падает именно на этом.
-Если Pages тоже нужен
-
-Проблема в том, что build уже занят под electron-builder. Поэтому для сайта сделай отдельный скрипт. Добавь в package.json:
-
-"scripts": {
-  "start": "electron .",
-  "build": "electron-builder",
-  "build:site": "тут команда сборки сайта"
-}
+          name: dvizhuha-kraft-windows
+          path: "dist/*.exe"
+          if-no-files-found: "error"
