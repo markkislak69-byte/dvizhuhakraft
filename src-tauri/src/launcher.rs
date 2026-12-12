@@ -269,11 +269,11 @@ pub async fn launch(app: AppHandle, state: State<'_, AppState>, version: String,
 async fn run(app: &AppHandle, root: &std::path::Path, cfg: &mut Settings, version: &str, memory: Option<u32>, username: Option<String>) -> Res<()> {
     // `install_loader` already prepared the version; reinstalling here would
     // re-verify every asset on every launch.
-    let major = {
-        let ch = crate::version::chain(root, version)?;
-        java_major(&ch)
-    };
+    let ch = crate::version::chain(root, version)?;
+    let resolved = crate::version::resolve(&ch);
+    let major = java_major(&ch);
     let (java, _) = crate::runtime::ensure(root, major, |_| {}).await?;
+    crate::assets::extract_natives(root, version, &ch, &resolved)?;
 
     // Signed-in Microsoft account wins; otherwise the game runs offline.
     let account = crate::launch::microsoft::ensure_fresh(crate::util::http(), root.to_path_buf()).await?;
