@@ -3390,3 +3390,234 @@ body.mac .titlebar-buttons {
   letter-spacing: 0.8px;
   text-shadow: 2px 2px 0 #15518f;
 }
+
+/* ===== Чистая финишная геометрия окна настроек ===== */
+.settings-window {
+  width: 940px !important;
+  height: 640px !important;
+  max-width: calc(100vw - 28px) !important;
+  padding: 18px 20px 14px !important;
+}
+
+.settings-window .settings-header {
+  height: 56px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+}
+
+.settings-shell {
+  height: calc(100% - 66px);
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.settings-nav {
+  padding: 12px 10px;
+}
+
+.settings-nav-button {
+  height: 50px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.settings-page {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  height: 100%;
+  padding-right: 226px;
+}
+
+.settings-page[data-settings-panel="account"] {
+  grid-template-columns: minmax(0, 1fr) 210px;
+  padding-right: 216px;
+}
+
+.settings-page[data-settings-panel="account"] .account-section {
+  grid-column: 1;
+  min-height: 470px;
+  padding: 16px;
+}
+
+.settings-page[data-settings-panel="account"] .memory-section {
+  grid-column: 2;
+  min-height: 470px;
+  padding: 16px;
+}
+
+.settings-page[data-settings-panel="game"],
+.settings-page[data-settings-panel="display"] {
+  padding-right: 216px;
+}
+
+.settings-page[data-settings-panel="game"] .settings-section,
+.settings-page[data-settings-panel="display"] .settings-section {
+  min-height: 470px;
+  padding: 16px;
+}
+
+.settings-window .settings-section {
+  overflow: visible;
+}
+
+.account-row {
+  min-height: 82px;
+  padding: 9px 10px;
+}
+
+.skin-row {
+  height: 118px;
+  grid-template-columns: 82px minmax(100px, 1fr) 112px;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px;
+  align-items: center;
+}
+
+.skin-preview {
+  width: 82px;
+  height: 82px;
+  padding: 4px;
+}
+
+.skin-preview img {
+  width: 70px;
+  height: 70px;
+}
+
+.skin-meta {
+  min-width: 0;
+  gap: 8px;
+}
+
+.skin-meta strong {
+  min-height: 16px;
+  max-width: 210px;
+  font-size: 12px;
+}
+
+.skin-meta select {
+  width: 100%;
+  min-width: 126px;
+  max-width: none;
+  height: 40px;
+}
+
+.skin-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  width: 112px;
+}
+
+.skin-actions .ghost-button {
+  width: 112px;
+  height: 40px;
+  margin: 0;
+  padding: 0 8px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.settings-window #nicknameInput {
+  height: 44px;
+  font-size: 14px;
+}
+
+.settings-window .nicknameHint,
+.settings-window .settings-hint {
+  line-height: 1.35;
+}
+
+.ram-row {
+  min-height: 112px;
+  align-items: center;
+}
+
+.ram-number {
+  font-size: 32px;
+}
+
+#ramSlider {
+  margin-top: 22px;
+}
+
+.settings-page[data-settings-panel="display"] .settings-section:first-child,
+.settings-page[data-settings-panel="display"] .settings-section:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-window .resolution-custom {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+  align-items: end;
+}
+
+.settings-window .resolution-custom label {
+  grid-row: 1;
+  height: 16px;
+  color: #9fb0c4;
+  font-size: 11px;
+  letter-spacing: .4px;
+  margin: 0;
+}
+
+.settings-window .resolution-custom input {
+  height: 46px;
+  grid-row: 2;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.settings-window .version-select {
+  height: 46px;
+  width: 100%;
+  padding: 0 12px;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-window label[for="uiScale"] {
+  margin-top: 18px;
+  margin-bottom: 8px;
+  color: #aebed1;
+  font-size: 12px;
+}
+
+.fullscreen-row {
+  height: 46px;
+  margin-top: 14px;
+  padding: 0 10px;
+  border: 2px solid #2d4056;
+  border-radius: 3px;
+  background: #0b111a;
+  box-shadow: 3px 3px 0 #080b10;
+  font-size: 12px;
+}
+
+.lang-options {
+  margin-top: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.lang-option {
+  min-height: 82px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 10px 6px;
+}
+
+.settings-window > .save-button {
+  right: 20px;
+  bottom: 16px;
+  width: 204px;
+  height: 42px;
+  font-size: 13px;
+}
