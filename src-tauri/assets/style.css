@@ -3709,3 +3709,85 @@ body.mac .titlebar-buttons {
 .resolution-custom[hidden] {
   display: none;
 }
+
+/* Чёткая action-строка скина */
+.skin-row {
+  grid-template-columns: 78px minmax(140px, 1fr) 220px;
+  width: 100%;
+  max-width: 100%;
+  height: 118px;
+  gap: 10px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.skin-preview {
+  width: 78px;
+  height: 78px;
+}
+
+.skin-actions {
+  width: 220px;
+  grid-template-columns: 142px 70px;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.skin-add-button,
+.skin-reset-button {
+  height: 44px;
+  border-radius: 3px;
+  border: 2px solid #4f6681;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-sizing: border-box;
+  box-shadow:
+    inset 2px 2px 0 rgba(255,255,255,.06),
+    3px 3px 0 #080b10;
+}
+
+.skin-add-button {
+  width: 142px;
+  color: #f3f8ff;
+  border-color: #70ade5;
+  background: linear-gradient(180deg, #3f86c8, #245994);
+  text-shadow: 2px 2px 0 #194a7a;
+}
+
+.skin-add-button span {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 5px;
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 2px;
+  background: rgba(255,255,255,.09);
+  line-height: 1;
+}
+
+.skin-reset-button {
+  width: 70px;
+  color: #c7d3e2;
+  background: #16212f;
+}
+
+.skin-add-button:hover {
+  filter: brightness(1.12);
+  border-color: #94c9f5;
+}
+
+.skin-reset-button:hover {
+  color: #ffaaaa;
+  border-color: #a85d67;
+  background: #211720;
+}
+
+.skin-add-button:active,
+.skin-reset-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
