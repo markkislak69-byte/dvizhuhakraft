@@ -119,6 +119,13 @@
             <div class="mode-card-subtitle">Современные бои</div>
           </div>
         </button>
+        <button class="mode-card" data-mode="warpolitics" style="--thumb:url('modes/warpolitics.jpg')">
+          <div class="mode-card-thumb"></div>
+          <div class="mode-card-content">
+            <div class="mode-card-name">Военно-политический</div>
+            <div class="mode-card-subtitle">Страны, войны и дипломатия</div>
+          </div>
+        </button>
         <button class="mode-card" data-mode="private" style="--thumb:url('modes/private.jpg')">
           <div class="mode-card-thumb"></div>
           <div class="mode-card-content">
@@ -313,10 +320,11 @@
     <div class="mods-window">
       <div class="settings-header">
         <div>
-          <h2>Моды</h2>
+          <h2>Моды · <span id="modsModeLabel">Приват</span></h2>
           <div class="mods-subtitle"><span id="modsCount">0</span> модов · перетащи .jar сюда или нажми «Выбрать файлы»</div>
         </div>
         <div class="mods-head-actions">
+          <button class="ghost-button" id="modsLockButton" data-act="lockModeMods" hidden>Зафиксировать сборку</button>
           <button class="ghost-button" id="modsOpenFolder" data-act="openModsDir">Папка модов</button>
           <button class="ghost-button danger" id="modsRemoveAll" data-act="removeAllMods">Удалить все моды</button>
           <button class="close-button" id="closeMods" data-act="closeMods">×</button>

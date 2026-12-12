@@ -1,3 +1,5 @@
+pub mod admin;
+pub mod anticheat;
 pub mod assets;
 pub mod auth;
 pub mod launch;
@@ -80,6 +82,9 @@ pub fn run() {
             dv_debug,
             presence::rpc_set_activity,
             presence::rpc_clear,
+            admin::admin_status,
+            admin::admin_bind_self,
+            admin::lock_mode_mods,
         ])
         .on_page_load(|webview, payload| {
             // Everything on the page is driven by Rust, so the shim and the click

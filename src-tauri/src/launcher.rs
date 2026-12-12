@@ -254,7 +254,7 @@ pub async fn install_loader(app: AppHandle, version: String, loader: String) -> 
 }
 
 #[tauri::command]
-pub async fn launch(app: AppHandle, state: State<'_, AppState>, version: String, memory: Option<u32>, username: Option<String>) -> Res<()> {
+pub async fn launch(app: AppHandle, state: State<'_, AppState>, version: String, memory: Option<u32>, username: Option<String>, mode: Option<String>) -> Res<()> {
     {
         let mut cur = state.current.lock().unwrap();
         if let Some(c) = cur.as_mut() {
@@ -269,9 +269,10 @@ pub async fn launch(app: AppHandle, state: State<'_, AppState>, version: String,
     }
     let data = crate::paths::root()?;
     let game = crate::paths::game_dir(&data);
+    let mode = mode.unwrap_or_else(|| "capture".into());
     let mut cfg: Settings = AppState::load_settings(&data);
     *state.busy.lock().unwrap() = true;
-    let result = run(&app, &game, &mut cfg, &version, memory, username).await;
+    let result = run(&app, &data, &game, &mut cfg, &version, memory, username, &mode).await;
     if result.is_ok() {
         cfg.version = version;
         let _ = AppState::save_settings(&data, &cfg);
@@ -280,7 +281,8 @@ pub async fn launch(app: AppHandle, state: State<'_, AppState>, version: String,
     result
 }
 
-async fn run(app: &AppHandle, root: &std::path::Path, cfg: &mut Settings, version: &str, memory: Option<u32>, username: Option<String>) -> Res<()> {
+async fn run(app: &AppHandle, data_root: &std::path::Path, root: &std::path::Path, cfg: &mut Settings, version: &str, memory: Option<u32>, username: Option<String>, mode: &str) -> Res<()> {
+    crate::anticheat::pre_launch_check(data_root, mode)?;
     // `install_loader` already prepared the version; reinstalling here would
     // re-verify every asset on every launch.
     let ch = crate::version::chain(root, version)?;
@@ -304,6 +306,8 @@ async fn run(app: &AppHandle, root: &std::path::Path, cfg: &mut Settings, versio
         Some(a) => (a.uuid.clone(), a.name.clone()),
         None => crate::launch::login::offline(&username.unwrap_or_else(|| cfg.username.clone())),
     };
+    let mode_dir = crate::paths::mode_game_dir(data_root, mode);
+    std::fs::create_dir_all(mode_dir.join("mods")).ok();
     let spec = crate::launch::LaunchSpec {
         id: version.to_string(),
         java,
@@ -315,6 +319,7 @@ async fn run(app: &AppHandle, root: &std::path::Path, cfg: &mut Settings, versio
         account,
         language: cfg.language.clone(),
         fast_launch: cfg.fast_launch,
+        game_dir: Some(mode_dir),
     };
     let built = crate::launch::build(root, &spec)?;
     std::fs::create_dir_all(&built.cwd).map_err(|e| e.to_string())?;
@@ -379,6 +384,13 @@ async fn run(app: &AppHandle, root: &std::path::Path, cfg: &mut Settings, versio
     // Watch for the moment the game is really up, and report a crash instead of
     // a cheerful "Игра запущена" when Java exits right away.
     crate::state::watch_game(app.clone(), pid);
+    crate::anticheat::start_watchdog(
+        app.clone(),
+        data_root.to_path_buf(),
+        mode.to_string(),
+        pid,
+        name.clone(),
+    );
 
     let app2 = app.clone();
     let app3 = app.clone();

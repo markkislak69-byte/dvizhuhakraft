@@ -54,6 +54,7 @@ fn main() {
             account: None,
             language: String::new(),
             fast_launch: false,
+            game_dir: None,
         };
         let built = dv::launch::build(&root, &spec).unwrap();
         std::fs::write(root.join("logs").join("smoke-args.txt"), built.args.join("\n")).unwrap();

@@ -22,6 +22,8 @@ pub struct LaunchSpec {
     /// Fast Forge start via ForgeWrapper instead of the BootstrapLauncher module
     /// layer. Ignored for non-Forge versions.
     pub fast_launch: bool,
+    /// Optional per-mode isolated game directory (`--gameDir` & working directory).
+    pub game_dir: Option<PathBuf>,
 }
 
 pub fn maven_to_path(name: &str) -> Option<String> {
@@ -126,11 +128,13 @@ pub fn build(root: &Path, spec: &LaunchSpec) -> Res<Built> {
     let (asset_id, _) = crate::version::asset_index(&ch).unwrap_or(("legacy".into(), String::new()));
     let natives = crate::version::dir(root, &spec.id)
         .join(format!("natives-{}", crate::version::current_os().os));
-    let game_dir = if root.file_name().and_then(|n| n.to_str()) == Some("game") {
-        root.to_path_buf()
-    } else {
-        crate::paths::game_dir(root)
-    };
+    let game_dir = spec.game_dir.clone().unwrap_or_else(|| {
+        if root.file_name().and_then(|n| n.to_str()) == Some("game") {
+            root.to_path_buf()
+        } else {
+            crate::paths::game_dir(root)
+        }
+    });
 
     let mut vars: HashMap<&str, String> = HashMap::new();
     vars.insert("auth_player_name", spec.username.clone());

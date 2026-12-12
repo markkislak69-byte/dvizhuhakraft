@@ -37,6 +37,26 @@ pub fn game_dir(root: &std::path::Path) -> PathBuf {
     root.join("game")
 }
 
+pub fn is_protected_mode(mode: &str) -> bool {
+    matches!(mode, "capture" | "warpolitics")
+}
+
+/// Isolated game directory per mode inside `game/versions/<mode>` so each mode
+/// (`capture`, `warpolitics`, `private`) has its own folder in `versions/` with
+/// separate `mods/`, `config/`, `resourcepacks/`, and `saves/`.
+pub fn mode_game_dir(root: &std::path::Path, mode: &str) -> PathBuf {
+    let folder = match mode {
+        "capture" => "capture",
+        "warpolitics" => "warpolitics",
+        _ => "private",
+    };
+    game_dir(root).join("versions").join(folder)
+}
+
+pub fn mode_mods_dir(root: &std::path::Path, mode: &str) -> PathBuf {
+    mode_game_dir(root, mode).join("mods")
+}
+
 pub fn logs_dir(root: &std::path::Path) -> PathBuf {
     root.join("logs")
 }

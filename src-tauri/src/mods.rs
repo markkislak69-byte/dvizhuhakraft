@@ -6,8 +6,15 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Emitter};
 
-fn mods_dir(root: &Path) -> PathBuf {
-    crate::paths::game_dir(root).join("mods")
+fn mods_dir(root: &Path, mode: &str) -> PathBuf {
+    crate::paths::mode_mods_dir(root, mode)
+}
+
+fn ensure_can_edit(mode: &str) -> Res<()> {
+    if crate::paths::is_protected_mode(mode) && !crate::admin::can_edit_mode_mods(mode) {
+        return Err("Управление модами для ЗТ и ВП доступно только с ролью «Администратор» в Dev-лаунчере".into());
+    }
+    Ok(())
 }
 
 fn is_jar(p: &Path) -> bool {
@@ -26,9 +33,10 @@ fn entry(p: &Path) -> Value {
 }
 
 #[tauri::command]
-pub fn list_mods() -> Res<Vec<Value>> {
+pub fn list_mods(mode: Option<String>) -> Res<Vec<Value>> {
+    let mode = mode.unwrap_or_else(|| "private".into());
     let root = crate::paths::root()?;
-    let dir = mods_dir(&root);
+    let dir = mods_dir(&root, &mode);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let mut out: Vec<Value> = std::fs::read_dir(&dir)
         .map_err(|e| e.to_string())?
@@ -45,8 +53,9 @@ pub fn list_mods() -> Res<Vec<Value>> {
 }
 
 #[tauri::command]
-pub fn mods_dir_path() -> Res<String> {
-    Ok(mods_dir(&crate::paths::root()?).display().to_string())
+pub fn mods_dir_path(mode: Option<String>) -> Res<String> {
+    let mode = mode.unwrap_or_else(|| "private".into());
+    Ok(mods_dir(&crate::paths::root()?, &mode).display().to_string())
 }
 
 /// Take file paths (drag-and-drop / file picker) or raw bytes and copy them as
@@ -78,9 +87,11 @@ fn save_one(name: &str, data: Option<Vec<u8>>, path: Option<String>, dir: &Path)
 }
 
 #[tauri::command]
-pub fn import_mods(paths: Vec<String>, files: Vec<ImportFile>) -> Res<Vec<String>> {
+pub fn import_mods(paths: Vec<String>, files: Vec<ImportFile>, mode: Option<String>) -> Res<Vec<String>> {
+    let mode = mode.unwrap_or_else(|| "private".into());
+    ensure_can_edit(&mode)?;
     let root = crate::paths::root()?;
-    let dir = mods_dir(&root);
+    let dir = mods_dir(&root, &mode);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let mut saved = Vec::new();
     let mut errors: Vec<String> = Vec::new();
@@ -106,9 +117,11 @@ pub fn import_mods(paths: Vec<String>, files: Vec<ImportFile>) -> Res<Vec<String
 /// which avoids sending jar bytes through the IPC (Multi-MB arrays are slow and
 /// can trip the size limit). Used by native drag-and-drop from Finder / Explorer.
 #[tauri::command]
-pub fn import_mod_file(path: String) -> Res<String> {
+pub fn import_mod_file(path: String, mode: Option<String>) -> Res<String> {
+    let mode = mode.unwrap_or_else(|| "private".into());
+    ensure_can_edit(&mode)?;
     let root = crate::paths::root()?;
-    let dir = mods_dir(&root);
+    let dir = mods_dir(&root, &mode);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let src = Path::new(&path);
     if !src.exists() {
@@ -124,20 +137,24 @@ pub struct ImportFile {
 }
 
 #[tauri::command]
-pub fn remove_mod(name: String) -> Res<()> {
+pub fn remove_mod(name: String, mode: Option<String>) -> Res<()> {
+    let mode = mode.unwrap_or_else(|| "private".into());
+    ensure_can_edit(&mode)?;
     let root = crate::paths::root()?;
     let file = Path::new(&name)
         .file_name()
         .and_then(|n| n.to_str())
         .ok_or("Некорректное имя файла")?;
-    let p = mods_dir(&root).join(file);
+    let p = mods_dir(&root, &mode).join(file);
     std::fs::remove_file(&p).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-pub fn remove_all_mods() -> Res<u32> {
+pub fn remove_all_mods(mode: Option<String>) -> Res<u32> {
+    let mode = mode.unwrap_or_else(|| "private".into());
+    ensure_can_edit(&mode)?;
     let root = crate::paths::root()?;
-    let dir = mods_dir(&root);
+    let dir = mods_dir(&root, &mode);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let mut removed = 0u32;
     for entry in std::fs::read_dir(&dir).map_err(|e| e.to_string())?.flatten() {
@@ -150,9 +167,11 @@ pub fn remove_all_mods() -> Res<u32> {
 }
 
 #[tauri::command]
-pub fn open_mods_folder() -> Res<()> {
+pub fn open_mods_folder(mode: Option<String>) -> Res<()> {
+    let mode = mode.unwrap_or_else(|| "private".into());
+    ensure_can_edit(&mode)?;
     let root = crate::paths::root()?;
-    let p = mods_dir(&root);
+    let p = mods_dir(&root, &mode);
     std::fs::create_dir_all(&p).ok();
     let prog = if cfg!(target_os = "windows") { "explorer" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
     let _ = std::process::Command::new(prog).arg(&p).spawn();
@@ -235,7 +254,9 @@ pub async fn curseforge_search(query: String, page: Option<u32>) -> Res<Value> {
 
 /// Pick the newest file of a project for the requested MC version + mod loader.
 #[tauri::command]
-pub async fn curseforge_install(app: AppHandle, mod_id: u64, game_version: String, loader: String) -> Res<String> {
+pub async fn curseforge_install(app: AppHandle, mod_id: u64, game_version: String, loader: String, mode: Option<String>) -> Res<String> {
+    let mode = mode.unwrap_or_else(|| "private".into());
+    ensure_can_edit(&mode)?;
     // CurseForge modLoaderType ids: Forge=1, Fabric=4, Quilt=5.
     let (_loader_kind, mod_loader_type) = match loader.to_lowercase().as_str() {
         "fabric" => ("fabric", "4"),
@@ -281,7 +302,7 @@ pub async fn curseforge_install(app: AppHandle, mod_id: u64, game_version: Strin
         }
     };
     let root = crate::paths::root()?;
-    let dir = mods_dir(&root);
+    let dir = mods_dir(&root, &mode);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     std::fs::write(dir.join(&name), &bytes).map_err(|e| e.to_string())?;
     let _ = app.emit("mods-changed", json!({}));

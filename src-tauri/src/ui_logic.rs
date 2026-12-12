@@ -397,8 +397,19 @@ pub async fn ui_event(app: AppHandle, event: EventArgs) {
         }
         "account" => logout(&app),
         "openModsDir" => {
-            if let Err(e) = crate::mods::open_mods_folder() {
+            let mode = with(|u| if u.mode.is_empty() { "private".into() } else { u.mode.clone() });
+            if let Err(e) = crate::mods::open_mods_folder(Some(mode)) {
                 mods_message(&app, &e, true);
+            }
+        }
+        "lockModeMods" => {
+            let mode = with(|u| if u.mode.is_empty() { "capture".into() } else { u.mode.clone() });
+            match crate::admin::lock_mode_mods(mode) {
+                Ok(v) => {
+                    let count = v.get("count").and_then(Value::as_u64).unwrap_or(0);
+                    mods_message(&app, &format!("Сборка зафиксирована и подписана ({count} модов)"), false);
+                }
+                Err(e) => mods_message(&app, &e, true),
             }
         }
         "modsBrowse" => browse_mods(&app),
@@ -469,6 +480,18 @@ fn rust_event(app: &AppHandle, a: &Value) {
             if with(|u| u.mods_open) {
                 paint_mods(app);
             }
+        }
+        "anticheat-violation" => {
+            let reason = ui::str_of(&p, "reason");
+            with(|u| {
+                u.launching = false;
+                u.playing = false;
+            });
+            let nick = with(|u| u.nick.clone());
+            crate::presence::set_base(&nick);
+            status(app, "Античит: игра остановлена", &reason);
+            log(app, &format!("Античит: {reason}"), "error");
+            script(app, "var b = document.getElementById('playButton'); if (b) b.classList.remove('busy');");
         }
         "skin-changed" => paint_skin(app),
         _ => {}
@@ -874,7 +897,7 @@ struct ModeDef {
     grad_b: &'static str,
 }
 
-const MODES_DEV: [ModeDef; 2] = [
+const MODES_DEV: [ModeDef; 3] = [
     ModeDef {
         id: "capture",
         upper_label: "ЗАХВАТ ТОЧКИ",
@@ -885,26 +908,46 @@ const MODES_DEV: [ModeDef; 2] = [
         grad_b: "#2a7ab0",
     },
     ModeDef {
+        id: "warpolitics",
+        upper_label: "ВОЕННО-ПОЛИТИЧЕСКИЙ",
+        subtitle: "Страны, войны и дипломатия",
+        description: "Глобальная карта, альянсы, экономика и масштабные войны между государствами.",
+        accent: "#e06c4f",
+        grad_a: "#3b1712",
+        grad_b: "#a8442a",
+    },
+    ModeDef {
         id: "private",
         upper_label: "ПРИВАТ",
         subtitle: "Свой мир и приватный сервер",
-        description: "Приватный режим: играй в своём мире или заходи на свой сервер по IP. Без общего сетевого лобби.",
+        description: "Приватный режим: играй в своём мире или заходи на свой сервер по IP. Можно добавлять любые свои моды.",
         accent: "#7c6cf0",
         grad_a: "#241640",
         grad_b: "#5b4bd0",
     },
 ];
 
-/// Публичная (релизная) сборка: без режима «Приват» и без модов.
-const MODES_RELEASE: [ModeDef; 1] = [ModeDef {
-    id: "capture",
-    upper_label: "ЗАХВАТ ТОЧКИ",
-    subtitle: "Современные бои",
-    description: "Командные сражения за точки: техника, оружие и тактика. Удерживай позиции и веди команду к победе.",
-    accent: "#4f9cf0",
-    grad_a: "#0f2a45",
-    grad_b: "#2a7ab0",
-}];
+/// Публичная (релизная) сборка: ЗТ и ВП (без режима «Приват» и без редактирования модов).
+const MODES_RELEASE: [ModeDef; 2] = [
+    ModeDef {
+        id: "capture",
+        upper_label: "ЗАХВАТ ТОЧКИ",
+        subtitle: "Современные бои",
+        description: "Командные сражения за точки: техника, оружие и тактика. Удерживай позиции и веди команду к победе.",
+        accent: "#4f9cf0",
+        grad_a: "#0f2a45",
+        grad_b: "#2a7ab0",
+    },
+    ModeDef {
+        id: "warpolitics",
+        upper_label: "ВОЕННО-ПОЛИТИЧЕСКИЙ",
+        subtitle: "Страны, войны и дипломатия",
+        description: "Глобальная карта, альянсы, экономика и масштабные войны между государствами.",
+        accent: "#e06c4f",
+        grad_a: "#3b1712",
+        grad_b: "#a8442a",
+    },
+];
 
 /// Доступные режимы: релиз — только основной, dev — плюс «Приват».
 fn modes() -> &'static [ModeDef] {
@@ -934,17 +977,20 @@ fn select_mode(app: &AppHandle, id: &str) {
             crate::presence::set_base(&u.nick);
         }
     });
+    let can_edit = crate::admin::can_edit_mode_mods(def.id);
     script(
         app,
         &format!(
             "document.querySelectorAll('.mode-card').forEach(function (c) {{ \
                var on = c.getAttribute('data-mode') === {id}; c.classList.toggle('selected', on); }}); \
+             var mods = document.getElementById('modsButton'); if (mods) mods.hidden = {hide_mods}; \
              __dvText('heroTitle', {title}); __dvText('heroSubtitle', {sub}); __dvText('heroDescription', {desc}); \
              var hb = document.getElementById('heroBackground'); if (hb) hb.style.backgroundImage = 'url(' + {img} + ')'; \
              __dvText('selectedModeTitle', {upper}); \
              __dvStyle('heroTopicFill', 'background', {grad}); \
              __dvStyle('playButton', '--accent', {accent});",
             id = s(def.id),
+            hide_mods = !can_edit,
             title = jsh(def.subtitle),
             sub = jsh(def.subtitle),
             desc = jsh(def.description),
@@ -975,7 +1021,11 @@ fn start_launch(app: &AppHandle) {
     );
     status(app, "Подготовка", "Скачиваю и собираю клиент…");
     progress(app, "Подготовка", 0.0, None);
-    let version = st.version.clone();
+    let version = if crate::paths::is_protected_mode(&mode) {
+        "1.20.1".to_string()
+    } else {
+        st.version.clone()
+    };
     let ram = st.ram_mb;
     let app = app.clone();
     spawn(async move {
@@ -989,7 +1039,7 @@ fn start_launch(app: &AppHandle) {
         let res = match prepared {
             Ok(run_version) => {
                 let state = app.state::<AppState>();
-                crate::launcher::launch(app.clone(), state, run_version, Some(ram), Some(nick.clone())).await
+                crate::launcher::launch(app.clone(), state, run_version, Some(ram), Some(nick.clone()), Some(mode.clone())).await
             }
             Err(e) => Err(e),
         };
@@ -1084,8 +1134,15 @@ fn sanitize_nick(n: &str) -> String {
 
 // ---- Mods -------------------------------------------------------------------
 
+fn current_mode() -> String {
+    with(|u| if u.mode.is_empty() { "capture".into() } else { u.mode.clone() })
+}
+
 fn paint_mods(app: &AppHandle) {
-    let items = crate::mods::list_mods().unwrap_or_default();
+    let mode = current_mode();
+    let def = mode_of(&mode);
+    let items = crate::mods::list_mods(Some(mode.clone())).unwrap_or_default();
+    let show_lock = crate::paths::is_protected_mode(&mode) && crate::admin::can_edit_mode_mods(&mode);
     let mut cards = String::new();
     for m in &items {
         let name = ui::str_of(m, "name");
@@ -1103,8 +1160,12 @@ fn paint_mods(app: &AppHandle) {
             "var g = document.getElementById('modsGrid'); if (g) {{ g.innerHTML = {}; \
                g.querySelectorAll('.mod-remove').forEach(function (b) {{ \
                  b.addEventListener('click', function () {{ __dvCall('mod-remove', {{ name: b.getAttribute('data-name') }}); }}); }}); }} \
+             var lb = document.getElementById('modsLockButton'); if (lb) lb.hidden = {}; \
+             __dvText('modsModeLabel', {}); \
              __dvText('modsCount', {}); __dvShow('modsEmpty', {});",
             jsh(&cards),
+            !show_lock,
+            jsh(def.upper_label),
             items.len(),
             items.is_empty()
         ),
@@ -1112,9 +1173,13 @@ fn paint_mods(app: &AppHandle) {
 }
 
 fn open_mods(app: &AppHandle) {
-    // Публичная (релизная) сборка: управление модами закрыто — грузятся только
-    // уже установленные моды. Панель модов доступна лишь в dev-версии (админ).
-    if !cfg!(debug_assertions) {
+    let mode = current_mode();
+    if !crate::admin::can_edit_mode_mods(&mode) {
+        status(
+            app,
+            "Доступ ограничен",
+            "Моды для ЗТ и ВП может менять только Администратор в Dev-лаунчере",
+        );
         return;
     }
     with(|u| u.mods_open = true);
@@ -1161,8 +1226,9 @@ fn mods_message(app: &AppHandle, msg: &str, error: bool) {
 fn import_paths(app: &AppHandle, paths: Vec<String>) {
     mods_message(app, "Добавляю…", false);
     let app = app.clone();
+    let mode = current_mode();
     spawn(async move {
-        let res = tauri::async_runtime::spawn_blocking(move || crate::mods::import_mods(paths, Vec::new()))
+        let res = tauri::async_runtime::spawn_blocking(move || crate::mods::import_mods(paths, Vec::new(), Some(mode)))
             .await
             .unwrap_or_else(|e| Err(e.to_string()));
         match res {
@@ -1178,7 +1244,8 @@ fn remove_mod(app: &AppHandle, name: &str) {
     if name.is_empty() {
         return;
     }
-    match crate::mods::remove_mod(name.to_string()) {
+    let mode = current_mode();
+    match crate::mods::remove_mod(name.to_string(), Some(mode)) {
         Ok(()) => mods_message(app, "", false),
         Err(e) => mods_message(app, &format!("Ошибка: {e}"), true),
     }
@@ -1186,7 +1253,8 @@ fn remove_mod(app: &AppHandle, name: &str) {
 }
 
 fn remove_all_mods(app: &AppHandle) {
-    match crate::mods::remove_all_mods() {
+    let mode = current_mode();
+    match crate::mods::remove_all_mods(Some(mode)) {
         Ok(removed) => {
             mods_message(
                 app,
