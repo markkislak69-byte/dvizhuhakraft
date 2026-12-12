@@ -10,12 +10,12 @@ use crate::ui;
 use serde::Deserialize;
 use serde_json::Value;
 use std::sync::Mutex;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 const LANGUAGES: [(&str, &str, &str); 3] =
     [("ru_ru", "Русский", "RU"), ("en_us", "English", "EN"), ("", "Как в игре", "—")];
 
-const BIND_IDS: [&str; 7] = [
+const BIND_IDS: [&str; 8] = [
     "nicknameInput",
     "ramSlider",
     "resolutionPreset",
@@ -23,6 +23,7 @@ const BIND_IDS: [&str; 7] = [
     "resolutionHeight",
     "uiScale",
     "fullscreenToggle",
+    "skinModel",
 ];
 
 #[derive(Default)]
@@ -329,6 +330,8 @@ pub async fn ui_event(app: AppHandle, event: EventArgs) {
         }
         "switchDiscord" => logout(&app),
         "saveSettings" => save_settings(&app),
+        "chooseSkin" => choose_skin(&app),
+        "resetSkin" => reset_skin(&app),
         "settingsPage" => {
             let page = ui::str_of(a, "page");
             if ["account", "game", "display"].contains(&page.as_str()) {
@@ -446,6 +449,7 @@ fn rust_event(app: &AppHandle, a: &Value) {
                 paint_mods(app);
             }
         }
+        "skin-changed" => paint_skin(app),
         _ => {}
     }
 }
@@ -614,6 +618,56 @@ pub async fn signed_in(app: &AppHandle, session: crate::auth::Session) {
 
 // ---- Settings ---------------------------------------------------------------
 
+fn choose_skin(app: &AppHandle) {
+    let app = app.clone();
+    spawn(async move {
+        match crate::launcher::choose_skin(app.clone()) {
+            Ok(v) => {
+                if v.get("cancelled").and_then(Value::as_bool).unwrap_or(false) {
+                    return;
+                }
+                paint_skin(&app);
+                status(&app, "Скин выбран", "Сохранён в профиле лаунчера");
+            }
+            Err(e) => status(&app, "Не удалось выбрать скин", &e),
+        }
+    });
+}
+
+fn reset_skin(app: &AppHandle) {
+    match crate::launcher::reset_skin(app.clone()) {
+        Ok(()) => {
+            paint_skin(app);
+            status(app, "Скин сброшен", "Будет использован стандартный скин");
+        }
+        Err(e) => status(app, "Не удалось сбросить скин", &e),
+    }
+}
+
+fn paint_skin(app: &AppHandle) {
+    let Ok(status) = crate::launcher::skin_status() else {
+        return;
+    };
+    let path = ui::str_of(&status, "path");
+    let model = ui::str_of(&status, "model");
+    let name = ui::str_of(&status, "name");
+    script(
+        app,
+        &format!(
+            "var img=document.getElementById('skinPreviewImage'); \
+             var name=document.getElementById('skinName'); \
+             var model=document.getElementById('skinModel'); \
+             if(name) name.textContent={name}; \
+             if(model) model.value={model}; \
+             if(img) {{ if({has_path}) {{ var core=window.__TAURI__&&window.__TAURI__.core; var src=core&&core.convertFileSrc ? core.convertFileSrc({path}) : {path}; img.src=src; }} else {{ img.src='launcher.png'; }} }}",
+            name = jsh(if name.is_empty() { "Стандартный скин" } else { &name }),
+            model = s(if model.is_empty() { "classic" } else { &model }),
+            has_path = if path.is_empty() { "false" } else { "true" },
+            path = s(&path),
+        ),
+    );
+}
+
 fn paint_settings(app: &AppHandle) {
     let st = settings();
     let nick = {
@@ -654,6 +708,7 @@ fn paint_settings(app: &AppHandle) {
     );
     loader_hint(app, if st.loader == "vanilla" { "vanilla" } else { "forge" });
     paint_languages(app, &st.language);
+    paint_skin(app);
 }
 
 fn loader_hint(app: &AppHandle, loader: &str) {
@@ -902,7 +957,7 @@ fn save_settings(app: &AppHandle) {
             &app,
             "(function(){ var g = function (id) { var e = document.getElementById(id); return e ? e.value : null; }; \
              var c = function (id) { var e = document.getElementById(id); return !!(e && e.checked); }; \
-             return { nick: g('nicknameInput'), ram: g('ramSlider'), width: g('resolutionWidth'), height: g('resolutionHeight'), ui_scale: g('uiScale'), fullscreen: c('fullscreenToggle') }; })()",
+             return { nick: g('nicknameInput'), ram: g('ramSlider'), width: g('resolutionWidth'), height: g('resolutionHeight'), ui_scale: g('uiScale'), fullscreen: c('fullscreenToggle'), skin_model: g('skinModel') }; })()",
         )
         .await
         .ok()
@@ -924,6 +979,9 @@ fn save_settings(app: &AppHandle) {
             if let Some(v) = f.get("fullscreen").and_then(Value::as_bool) {
                 st.fullscreen = v;
             }
+            if let Some(v) = f.get("skin_model").and_then(Value::as_str) {
+                st.skin_model = if v == "slim" { "slim".into() } else { "classic".into() };
+            }
         }
         st.version = "1.20.1".into();
         st.loader = "forge".into();
@@ -941,6 +999,10 @@ fn save_settings(app: &AppHandle) {
             log(&app, &format!("Не удалось сохранить настройки: {e}"), "error");
         }
         with(|u| u.nick = nick.clone());
+        let _ = app.emit(
+            "skin-changed",
+            serde_json::json!({ "path": st.skin_path, "model": st.skin_model }),
+        );
         // Keep an empty language ("как в игре") instead of resetting it to ru_ru.
         st.language = st.language.clone();
         paint_settings(&app);

@@ -3060,6 +3060,65 @@ body.mac .titlebar-buttons {
   accent-color: #2585ff;
 }
 
+.skin-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid rgba(123, 167, 216, 0.12);
+  border-radius: 5px;
+  background: rgba(8, 13, 21, 0.55);
+}
+
+.skin-preview {
+  width: 74px;
+  height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(123, 167, 216, 0.22);
+  border-radius: 4px;
+  background:
+    linear-gradient(45deg, rgba(255,255,255,.025) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.025) 75%);
+  background-size: 12px 12px;
+}
+
+.skin-preview img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.skin-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.skin-meta strong {
+  color: #edf5ff;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skin-meta select {
+  height: 36px;
+  max-width: 220px;
+}
+
+.skin-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
 @media (max-width: 900px) {
   .settings-window {
     width: calc(100vw - 24px) !important;

@@ -409,6 +409,81 @@ pub async fn open_folder(which: String) -> Res<()> {
     Ok(())
 }
 
+fn png_size(path: &std::path::Path) -> Option<(u32, u32)> {
+    let data = std::fs::read(path).ok()?;
+    if data.len() < 24 || &data[..8] != b"\x89PNG\r\n\x1a\n" {
+        return None;
+    }
+    let w = u32::from_be_bytes([data[16], data[17], data[18], data[19]]);
+    let h = u32::from_be_bytes([data[20], data[21], data[22], data[23]]);
+    Some((w, h))
+}
+
+#[tauri::command]
+pub fn skin_status() -> Res<serde_json::Value> {
+    let root = crate::paths::root()?;
+    let mut settings = AppState::load_settings(&root);
+    settings.skin_path = settings.skin_path.trim().to_string();
+    Ok(json!({
+        "path": settings.skin_path,
+        "model": settings.skin_model,
+        "name": if settings.skin_path.is_empty() {
+            String::new()
+        } else {
+            std::path::Path::new(&settings.skin_path).file_name().and_then(|n| n.to_str()).unwrap_or("Скин").to_string()
+        }
+    }))
+}
+
+#[tauri::command]
+pub fn choose_skin(app: AppHandle) -> Res<serde_json::Value> {
+    use tauri_plugin_dialog::DialogExt;
+    let (tx, rx) = std::sync::mpsc::channel::<Option<std::path::PathBuf>>();
+    app.dialog().file().add_filter("Skin PNG", &["png"]).pick_file(move |path| {
+        let p = path.and_then(|v| v.into_path().ok());
+        let _ = tx.send(p);
+    });
+    let Some(source) = rx.recv_timeout(std::time::Duration::from_secs(30)).ok().flatten() else {
+        return Ok(json!({ "cancelled": true }));
+    };
+    let (w, h) = png_size(&source).ok_or("Файл не является PNG-изображением")?;
+    if (w, h) != (64, 64) && (w, h) != (64, 32) {
+        return Err("Скин должен быть PNG 64×32 или 64×64".into());
+    }
+    let root = crate::paths::root()?;
+    let dir = root.join("skins");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let dest = dir.join("current.png");
+    std::fs::copy(&source, &dest).map_err(|e| e.to_string())?;
+
+    let mut settings = AppState::load_settings(&root);
+    settings.skin_path = dest.display().to_string();
+    if settings.skin_model.trim().is_empty() {
+        settings.skin_model = "classic".into();
+    }
+    AppState::save_settings(&root, &settings)?;
+    let _ = app.emit("skin-changed", json!({ "path": settings.skin_path, "model": settings.skin_model }));
+
+    Ok(json!({
+        "cancelled": false,
+        "path": settings.skin_path,
+        "model": settings.skin_model,
+        "name": source.file_name().and_then(|n| n.to_str()).unwrap_or("Скин").to_string()
+    }))
+}
+
+#[tauri::command]
+pub fn reset_skin(app: AppHandle) -> Res<()> {
+    let root = crate::paths::root()?;
+    let mut settings = AppState::load_settings(&root);
+    settings.skin_path.clear();
+    AppState::save_settings(&root, &settings)?;
+    let skin = root.join("skins").join("current.png");
+    let _ = std::fs::remove_file(skin);
+    let _ = app.emit("skin-changed", json!({ "path": "", "model": settings.skin_model }));
+    Ok(())
+}
+
 #[tauri::command]
 pub fn drag_lock(window: tauri::WebviewWindow, locked: bool) -> Res<()> {
     let _ = window.set_ignore_cursor_events(locked);

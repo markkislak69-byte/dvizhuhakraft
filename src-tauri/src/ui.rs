@@ -244,6 +244,7 @@ pub fn listen_js() -> String {
         "game-ready",
         "game-exited",
         "mods-changed",
+        "skin-changed",
     ];
     format!(
         r#"(function () {{

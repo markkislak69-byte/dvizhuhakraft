@@ -192,6 +192,23 @@
               <label>Игровой ник</label>
               <input id="nicknameInput" type="text" placeholder="Введи ник один раз" maxlength="16">
               <div class="settings-hint" id="nicknameHint"><span id="nickCount">0</span>/16 · Ник устанавливается один раз</div>
+              <div class="skin-row">
+                <div class="skin-preview" id="skinPreview">
+                  <img id="skinPreviewImage" src="launcher.png" alt="Скин">
+                </div>
+                <div class="skin-meta">
+                  <span class="fixed-config-label">Скин игрока</span>
+                  <strong id="skinName">Стандартный скин</strong>
+                  <select id="skinModel" class="version-select">
+                    <option value="classic">Классическая модель</option>
+                    <option value="slim">Slim-модель</option>
+                  </select>
+                </div>
+                <div class="skin-actions">
+                  <button type="button" class="ghost-button" id="chooseSkin" data-act="chooseSkin">Выбрать PNG</button>
+                  <button type="button" class="ghost-button danger" id="resetSkin" data-act="resetSkin">Сбросить</button>
+                </div>
+              </div>
             </div>
 
             <div class="settings-section memory-section">

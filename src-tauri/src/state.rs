@@ -14,6 +14,10 @@ pub struct Settings {
     pub ui_scale: u32,
     #[serde(default)]
     pub fullscreen: bool,
+    #[serde(default)]
+    pub skin_path: String,
+    #[serde(default)]
+    pub skin_model: String,
     pub version: String,
     #[serde(default)]
     pub loader: String,
@@ -48,6 +52,9 @@ impl Settings {
         }
         if self.language.is_empty() {
             self.language = "ru_ru".into();
+        }
+        if self.skin_model.trim().is_empty() {
+            self.skin_model = "classic".into();
         }
         self
     }
