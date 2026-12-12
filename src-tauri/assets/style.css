@@ -3127,3 +3127,266 @@ body.mac .titlebar-buttons {
     grid-template-columns: 124px minmax(0, 1fr);
   }
 }
+
+/* ===== Настройки: финальный pixel-контроль ===== */
+.settings-window {
+  width: 860px !important;
+  height: 620px !important;
+  max-height: calc(100vh - 44px) !important;
+  border-radius: 6px !important;
+  border: 2px solid #4b6686 !important;
+  background:
+    repeating-linear-gradient(135deg, rgba(91, 146, 205, 0.018) 0 8px, transparent 8px 16px),
+    linear-gradient(180deg, #172233 0, #0d131d 100%) !important;
+  box-shadow:
+    0 7px 0 #05080d,
+    0 22px 64px rgba(0, 0, 0, 0.72),
+    inset 3px 3px 0 rgba(255, 255, 255, 0.035),
+    inset -3px -3px 0 rgba(3, 7, 12, 0.5) !important;
+  overflow: hidden !important;
+  padding: 20px 22px 16px !important;
+}
+
+.settings-window .settings-header {
+  height: 58px;
+  margin: 0 0 12px;
+  padding: 0 0 12px;
+  border-bottom: 2px solid #26364a;
+  box-shadow: 0 2px 0 rgba(5, 8, 13, 0.7);
+}
+
+.settings-window .settings-header h2 {
+  font-size: 22px;
+  letter-spacing: 0.4px;
+  text-transform: none;
+}
+
+.settings-window .settings-subtitle {
+  margin-top: 5px;
+  color: #899aaf;
+  font-size: 12px;
+  letter-spacing: 0.2px;
+}
+
+.settings-window .close-button {
+  width: 38px;
+  height: 38px;
+  border: 2px solid #52667f;
+  border-radius: 4px;
+  background: #1b2635;
+  box-shadow:
+    inset 2px 2px 0 rgba(255,255,255,.06),
+    3px 3px 0 #080b10;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.settings-shell {
+  height: calc(100% - 72px);
+  grid-template-columns: 156px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.settings-nav {
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid #2b3b50;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.018) 0 8px, transparent 8px 16px),
+    #111925;
+  box-shadow:
+    inset 2px 2px 0 rgba(255,255,255,.025),
+    4px 4px 0 #080b10;
+}
+
+.settings-nav-button {
+  height: 46px;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  color: #96a6ba;
+  letter-spacing: 0.3px;
+  box-shadow: none;
+}
+
+.settings-nav-button:hover {
+  border-color: #3e5a78;
+  color: #dceaff;
+  background: #182438;
+}
+
+.settings-nav-button.active {
+  border-color: #5fa3e8;
+  color: #f3f8ff;
+  background:
+    linear-gradient(135deg, rgba(75,156,232,.24), rgba(32,74,122,.18)),
+    #182638;
+  box-shadow:
+    inset 3px 0 0 #2585ff,
+    inset 2px 2px 0 rgba(255,255,255,.06),
+    3px 3px 0 #080b10;
+}
+
+.settings-pages {
+  overflow: hidden;
+}
+
+.settings-page {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 1px;
+}
+
+.settings-page .settings-section {
+  min-height: 244px;
+  margin: 0;
+  padding: 14px;
+  border: 2px solid #2b3b50;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(135deg, rgba(112,168,224,.018) 0 8px, transparent 8px 16px),
+    #111923;
+  box-shadow:
+    inset 2px 2px 0 rgba(255,255,255,.025),
+    4px 4px 0 #080b10;
+}
+
+.settings-page[data-settings-panel="account"] .account-section,
+.settings-page[data-settings-panel="account"] .memory-section,
+.settings-page[data-settings-panel="game"] .settings-section,
+.settings-page[data-settings-panel="display"] .settings-section {
+  min-height: 244px;
+}
+
+.settings-window .section-label {
+  height: 18px;
+  margin-bottom: 12px;
+  color: #b0bfd1;
+  font-size: 11px;
+  letter-spacing: 1.4px;
+}
+
+.settings-window .section-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: #2585ff;
+  box-shadow: 0 0 8px rgba(37,133,255,.5);
+}
+
+.account-row {
+  min-height: 78px;
+  border: 2px solid #2d4056;
+  border-radius: 4px;
+  background: #0b111a;
+  padding: 10px;
+  box-shadow: inset 2px 2px 0 rgba(255,255,255,.02);
+}
+
+.account-row .profile-avatar.big,
+.skin-preview {
+  border-radius: 4px !important;
+  border: 2px solid #4a6686;
+  box-shadow: 3px 3px 0 #080b10;
+}
+
+.settings-window #nicknameInput,
+.settings-window .resolution-custom input,
+.settings-window .version-select,
+.settings-window input[type="number"] {
+  border: 2px solid #2e4055;
+  border-radius: 3px;
+  background: #090e15;
+  box-shadow:
+    inset 2px 2px 0 rgba(0,0,0,.22),
+    2px 2px 0 #080b10;
+}
+
+.settings-window #nicknameInput:focus,
+.settings-window .resolution-custom input:focus,
+.settings-window .version-select:focus {
+  border-color: #5da7ed;
+  outline: none;
+  box-shadow:
+    0 0 0 2px rgba(37,133,255,.12),
+    inset 2px 2px 0 rgba(0,0,0,.18);
+}
+
+.ram-row {
+  padding: 4px 0 8px;
+}
+
+.ram-badge,
+.fixed-config-item {
+  border: 2px solid #2d4056;
+  border-radius: 3px;
+  background: #0b111a;
+  box-shadow: 3px 3px 0 #080b10;
+}
+
+.fixed-config-item {
+  min-height: 72px;
+  border-radius: 3px;
+  background: #0b111a;
+}
+
+.lang-options {
+  gap: 8px;
+}
+
+.lang-option {
+  min-height: 78px;
+  border: 2px solid #2d4056;
+  border-radius: 3px;
+  background: #0b111a;
+  box-shadow: 3px 3px 0 #080b10;
+}
+
+.lang-option.active,
+.lang-option.selected {
+  border-color: #5da7ed;
+  background: #14263a;
+  box-shadow:
+    inset 2px 0 0 #2585ff,
+    3px 3px 0 #080b10;
+}
+
+.skin-row {
+  height: 96px;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  border: 2px solid #2d4056;
+  border-radius: 3px;
+  background: #0b111a;
+  box-shadow: 3px 3px 0 #080b10;
+  padding: 8px;
+}
+
+.skin-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: 3px !important;
+  border: 2px solid #466184;
+  box-shadow: 3px 3px 0 #080b10;
+  background: #111925;
+}
+
+.skin-actions .ghost-button,
+.account-row .ghost-button,
+.settings-window .save-button,
+.settings-window .close-button {
+  border-width: 2px;
+  border-radius: 3px;
+  box-shadow:
+    inset 2px 2px 0 rgba(255,255,255,.055),
+    3px 3px 0 #080b10;
+}
+
+.settings-window > .save-button {
+  height: 44px;
+  right: 22px;
+  bottom: 18px;
+  background: linear-gradient(180deg, #55a7ef, #2676d2);
+  border: 2px solid #79b8f1;
+  letter-spacing: 0.8px;
+  text-shadow: 2px 2px 0 #15518f;
+}
