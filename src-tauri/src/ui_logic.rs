@@ -278,6 +278,37 @@ pub async fn ui_event(app: AppHandle, event: EventArgs) {
                 }
             }
         }
+        "resolutionChoice" => {
+            let preset = ui::str_of(a, "preset");
+            let custom = preset == "custom";
+            script(
+                &app,
+                &format!(
+                    "var hp=document.getElementById('resolutionPreset'); if(hp) hp.value={preset}; \
+                     document.querySelectorAll('.resolution-option').forEach(function(b){{ b.classList.toggle('active', b.getAttribute('data-preset')=== {preset}); }}); \
+                     var rc=document.getElementById('resolutionCustom'); if(rc) rc.hidden={custom};",
+                    preset = s(&preset),
+                    custom = if custom { "false" } else { "true" },
+                ),
+            );
+            if let Some((w,h)) = preset.split_once('x') {
+                if let (Ok(w),Ok(h))=(w.parse::<u32>(),h.parse::<u32>()) {
+                    script(&app,&format!("var rw=document.getElementById('resolutionWidth');var rh=document.getElementById('resolutionHeight');if(rw)rw.value='{w}';if(rh)rh.value='{h}';"));
+                }
+            }
+        }
+        "skinModelChoice" => {
+            let model = ui::str_of(a, "model");
+            let model = if model == "slim" { "slim" } else { "classic" };
+            script(
+                &app,
+                &format!(
+                    "var hm=document.getElementById('skinModel'); if(hm)hm.value={model}; \
+                     document.querySelectorAll('.choice-button').forEach(function(b){{ b.classList.toggle('active',b.getAttribute('data-model')=== {model}); }});",
+                    model=s(model),
+                ),
+            );
+        }
         "drop-enter" => {
             if with(|u| u.mods_open) {
                 script(&app, "var d = document.querySelector('.mods-dropzone'); if (d) d.classList.add('active');");
@@ -688,6 +719,10 @@ fn paint_settings(app: &AppHandle) {
              var rp = document.getElementById('resolutionPreset'); if (rp) rp.value = {preset}; \
              var us = document.getElementById('uiScale'); if (us) us.value = '{ui_scale}'; \
              var fs = document.getElementById('fullscreenToggle'); if (fs) fs.checked = {fullscreen}; \
+             document.querySelectorAll('.resolution-option').forEach(function(b){{ b.classList.toggle('active', b.getAttribute('data-preset')=== {preset}); }}); \
+             var rc=document.getElementById('resolutionCustom'); if(rc)rc.hidden={custom}; \
+             var sm=document.getElementById('skinModel'); if(sm)sm.value={skin_model}; \
+             document.querySelectorAll('.choice-button').forEach(function(b){{ b.classList.toggle('active',b.getAttribute('data-model')=== {skin_model}); }}); \
              __dvText('nickCount', '{}'); \
              __dvText('nicknameHint', {hint});",
             st.username.chars().count(),
@@ -699,6 +734,10 @@ fn paint_settings(app: &AppHandle) {
             preset = s(if (st.width, st.height) == (1280,720) { "1280x720" } else if (st.width, st.height) == (1920,1080) { "1920x1080" } else if (st.width,st.height)==(2560,1440){ "2560x1440"} else {"custom"}),
             ui_scale = st.ui_scale,
             fullscreen = if st.fullscreen { "true" } else { "false" },
+            custom = if (st.width, st.height) == (1280,720)
+                || (st.width, st.height) == (1920,1080)
+                || (st.width, st.height) == (2560,1440) { "true" } else { "false" },
+            skin_model = s(if st.skin_model == "slim" { "slim" } else { "classic" }),
             hint = jsh(if st.nickname_locked {
                 "Ник установлен. Для смены нужен код разработчика."
             } else {

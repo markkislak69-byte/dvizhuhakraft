@@ -199,10 +199,11 @@
                 <div class="skin-meta">
                   <span class="fixed-config-label">Скин игрока</span>
                   <strong id="skinName">Стандартный скин</strong>
-                  <select id="skinModel" class="version-select">
-                    <option value="classic">Классическая модель</option>
-                    <option value="slim">Slim-модель</option>
-                  </select>
+                  <div class="skin-model-options" aria-label="Модель скина">
+                    <button type="button" class="choice-button active" data-act="skinModelChoice" data-model="classic">КЛАССИК</button>
+                    <button type="button" class="choice-button" data-act="skinModelChoice" data-model="slim">SLIM</button>
+                  </div>
+                  <input type="hidden" id="skinModel" value="classic">
                 </div>
                 <div class="skin-actions">
                   <button type="button" class="ghost-button" id="chooseSkin" data-act="chooseSkin">Выбрать PNG</button>
@@ -250,13 +251,22 @@
           <section class="settings-page" data-settings-panel="display">
             <div class="settings-section">
               <div class="section-label"><span class="section-dot"></span>РАЗРЕШЕНИЕ ЭКРАНА</div>
-              <select id="resolutionPreset" class="version-select">
-                <option value="1280x720">1280 × 720</option>
-                <option value="1920x1080">1920 × 1080</option>
-                <option value="2560x1440">2560 × 1440</option>
-                <option value="custom">Своё разрешение</option>
-              </select>
-              <div class="resolution-custom">
+              <div class="resolution-options" aria-label="Разрешение Minecraft">
+                <button type="button" class="resolution-option active" data-act="resolutionChoice" data-preset="1280x720">
+                  <strong>1280 × 720</strong><span>720p</span>
+                </button>
+                <button type="button" class="resolution-option" data-act="resolutionChoice" data-preset="1920x1080">
+                  <strong>1920 × 1080</strong><span>FULL HD</span>
+                </button>
+                <button type="button" class="resolution-option" data-act="resolutionChoice" data-preset="2560x1440">
+                  <strong>2560 × 1440</strong><span>QHD</span>
+                </button>
+                <button type="button" class="resolution-option" data-act="resolutionChoice" data-preset="custom">
+                  <strong>СВОЁ</strong><span>КАСТОМ</span>
+                </button>
+              </div>
+              <input type="hidden" id="resolutionPreset" value="1280x720">
+              <div class="resolution-custom" id="resolutionCustom" hidden>
                 <label>Ширина</label>
                 <input id="resolutionWidth" type="number" min="854" max="7680" value="1280">
                 <label>Высота</label>

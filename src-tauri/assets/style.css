@@ -3621,3 +3621,121 @@ body.mac .titlebar-buttons {
   height: 42px;
   font-size: 13px;
 }
+
+/* Чистые пиксельные selectors для скина и разрешения */
+.skin-row {
+  grid-template-columns: 82px minmax(150px, 1fr) 220px;
+  height: 126px;
+  gap: 12px;
+  align-items: center;
+}
+
+.skin-meta {
+  align-items: stretch;
+}
+
+.skin-model-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.choice-button {
+  height: 40px;
+  border: 2px solid #334c68;
+  border-radius: 3px;
+  background: #101722;
+  color: #9fb0c4;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #080b10;
+}
+
+.choice-button.active,
+.choice-button:hover {
+  border-color: #62a8e9;
+  color: #edf7ff;
+  background: #1b3552;
+  box-shadow:
+    inset 2px 0 0 #2585ff,
+    3px 3px 0 #080b10;
+}
+
+.skin-actions {
+  width: 220px;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.skin-actions .ghost-button {
+  width: 106px;
+  height: 42px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+.resolution-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.resolution-option {
+  min-height: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  border: 2px solid #334c68;
+  border-radius: 3px;
+  background: #101722;
+  color: #aab9cb;
+  padding: 10px 12px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #080b10;
+  transition: transform .08s steps(2), border-color .12s, background .12s;
+}
+
+.resolution-option strong {
+  color: #edf7ff;
+  font-size: 13px;
+}
+
+.resolution-option span {
+  color: #7890aa;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+
+.resolution-option.active,
+.resolution-option:hover {
+  border-color: #62a8e9;
+  background: #19324d;
+  box-shadow:
+    inset 3px 0 0 #2585ff,
+    3px 3px 0 #080b10;
+}
+
+.resolution-option:active,
+.choice-button:active,
+.skin-actions .ghost-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.resolution-custom {
+  margin-top: 12px;
+  padding: 10px;
+  border: 2px solid #334c68;
+  border-radius: 3px;
+  background: #0b111a;
+  box-shadow: 3px 3px 0 #080b10;
+}
+
+.resolution-custom[hidden] {
+  display: none;
+}
