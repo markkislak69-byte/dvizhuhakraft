@@ -119,6 +119,13 @@
             <div class="mode-card-subtitle">Современные бои</div>
           </div>
         </button>
+        <button class="mode-card" data-mode="private" style="--thumb:url('modes/private.jpg')">
+          <div class="mode-card-thumb"></div>
+          <div class="mode-card-content">
+            <div class="mode-card-name">Приват</div>
+            <div class="mode-card-subtitle">Свой мир / хост по IP</div>
+          </div>
+        </button>
       </aside>
 
       <aside class="launch-console" id="progressPanel">
@@ -283,6 +290,15 @@
                 <input id="fullscreenToggle" type="checkbox">
                 <span>Запускать Minecraft во весь экран</span>
               </label>
+            </div>
+
+            <div class="settings-section">
+              <div class="section-label"><span class="section-dot"></span>ЗАПУСК ИГРЫ</div>
+              <label class="fullscreen-row">
+                <input id="fastLaunchToggle" type="checkbox">
+                <span>Быстрый запуск Forge (ForgeWrapper) — старт без module-layer</span>
+              </label>
+              <div class="settings-hint">Заметно ускоряет запуск Forge и модов. Если игра не запускается — отключите.</div>
             </div>
           </section>
           </div>

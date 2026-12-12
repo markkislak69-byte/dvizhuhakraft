@@ -53,6 +53,7 @@ fn main() {
             uuid: dv::launch::login::offline_uuid("SmokeTest"),
             account: None,
             language: String::new(),
+            fast_launch: false,
         };
         let built = dv::launch::build(&root, &spec).unwrap();
         std::fs::write(root.join("logs").join("smoke-args.txt"), built.args.join("\n")).unwrap();

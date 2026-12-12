@@ -286,6 +286,15 @@ async fn run(app: &AppHandle, root: &std::path::Path, cfg: &mut Settings, versio
     let ch = crate::version::chain(root, version)?;
     let resolved = crate::version::resolve(&ch);
     let major = java_major(&ch);
+    // Fast Forge start needs the shim + a kept installer; fetch them on demand so
+    // an already-installed Forge works without a reinstall.
+    if cfg.fast_launch {
+        let gv = crate::version::root_version(&ch).id.clone();
+        if let Some(fv) = crate::launch::forgewrapper::forge_version(version, &gv) {
+            let _ = crate::launch::forgewrapper::ensure(root).await;
+            let _ = crate::launch::forgewrapper::ensure_installer(root, &gv, &fv).await;
+        }
+    }
     let (java, _) = crate::runtime::ensure(root, major, |_| {}).await?;
     crate::assets::extract_natives(root, version, &ch, &resolved)?;
 
@@ -305,6 +314,7 @@ async fn run(app: &AppHandle, root: &std::path::Path, cfg: &mut Settings, versio
         uuid: uuid.clone(),
         account,
         language: cfg.language.clone(),
+        fast_launch: cfg.fast_launch,
     };
     let built = crate::launch::build(root, &spec)?;
     std::fs::create_dir_all(&built.cwd).map_err(|e| e.to_string())?;

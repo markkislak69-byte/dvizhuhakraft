@@ -2,6 +2,7 @@ use crate::util::Res;
 use std::path::{Path, PathBuf};
 
 pub mod args;
+pub mod forgewrapper;
 pub mod loaders;
 pub mod login;
 pub mod microsoft;
@@ -18,6 +19,9 @@ pub struct LaunchSpec {
     pub account: Option<microsoft::Account>,
     /// In-game language id (`ru_ru`, `en_us`, ...); empty keeps the player's.
     pub language: String,
+    /// Fast Forge start via ForgeWrapper instead of the BootstrapLauncher module
+    /// layer. Ignored for non-Forge versions.
+    pub fast_launch: bool,
 }
 
 pub fn maven_to_path(name: &str) -> Option<String> {
@@ -113,7 +117,7 @@ pub fn build(root: &Path, spec: &LaunchSpec) -> Res<Built> {
     if resolved.main_class.is_empty() {
         return Err("В версии не указан mainClass".into());
     }
-    let main = resolved.main_class.clone();
+    let mut main = resolved.main_class.clone();
 
     // Forge's bootstrapper rebuilds the module layer from the classpath itself, so
     // it gets the game jars too; every jar on it must be a file (its loader
@@ -164,9 +168,23 @@ pub fn build(root: &Path, spec: &LaunchSpec) -> Res<Built> {
 
     let (mut jvm, mut game) = args::build(&resolved, &vars)?;
 
+    // Обычный Forge-профиль стартует через BootstrapLauncher (module layer).
+    let bootstrap = main == "cpw.mods.bootstraplauncher.BootstrapLauncher";
+
+    // Быстрый запуск Forge через ForgeWrapper: если включён и обёртка/установщик/
+    // ванильный jar на месте — подменяем BootstrapLauncher на обёртку.
+    let mut using_fw = false;
+    if spec.fast_launch && bootstrap {
+        if let Some(new_jvm) = forgewrapper::rewrite_jvm(root, &spec.id, &ch, &jvm) {
+            jvm = new_jvm;
+            main = forgewrapper::MAIN.to_string();
+            using_fw = true;
+        }
+    }
+
     // Forge's FML locates the game and Forge modules under `libraries/` only.
-    let forge_boot = main == "cpw.mods.bootstraplauncher.BootstrapLauncher";
-    if forge_boot {
+    // (Только для обычного bootstrap — ForgeWrapper делает это сам.)
+    if bootstrap && !using_fw {
         jvm.retain(|a| !a.starts_with("-DlibraryDirectory="));
         jvm.insert(0, format!("-DlibraryDirectory={}", root.join("libraries").display()));
         // Vanilla's launcher string joins with the OS separator, but MC-BOOTSTRAP
@@ -191,15 +209,17 @@ pub fn build(root: &Path, spec: &LaunchSpec) -> Res<Built> {
     if !jvm.iter().any(|a| a.starts_with("-Djava.library.path")) {
         jvm.insert(0, format!("-Djava.library.path={}", natives.display()));
     }
-    // LWJGL on macOS must own the main thread; a bootstrap launch (Forge) cannot use it.
+    // macOS + main thread: LWJGL/GLFW (Forge EarlyDisplay и ForgeWrapper)
+    // ТРЕБУЮТ `-XstartOnFirstThread` — без него игра падает с GLFW-thread ошибкой.
     let modern = ch.iter().any(|v| {
         v.v.get("arguments").and_then(|a| a.get("jvm")).map(|j| j.to_string().contains("XstartOnFirstThread")).unwrap_or(false)
     });
-    if cfg!(target_os = "macos") && modern && !jvm.iter().any(|a| a.contains("XstartOnFirstThread")) {
+    if cfg!(target_os = "macos") && modern && !jvm.iter().any(|a| a == "-XstartOnFirstThread") {
         jvm.insert(0, "-XstartOnFirstThread".into());
     }
     game.retain(|a| a != "--width" && a != "--height" && a != "--quickPlayPath");
 
+    let main_name = main.clone();
     let mut all = jvm;
     all.push(main);
     all.extend(game);
@@ -221,6 +241,43 @@ pub fn build(root: &Path, spec: &LaunchSpec) -> Res<Built> {
         use std::io::Write;
         for a in &all {
             let _ = writeln!(f, "{a}");
+        }
+    }
+    // Продвинутый отчёт о запуске — чтобы с первого взгляда видеть режим и причины.
+    {
+        use std::io::Write;
+        let mode = if using_fw {
+            "forgewrapper"
+        } else if bootstrap {
+            "forge-bootstrap (module layer)"
+        } else {
+            "vanilla"
+        };
+        let os = crate::version::current_os();
+        if let Ok(mut f) = std::fs::File::create(root.join("logs").join("launch-report.txt")) {
+            let _ = writeln!(f, "mode        : {mode}");
+            let _ = writeln!(f, "version id  : {}", spec.id);
+            let _ = writeln!(f, "main class  : {main_name}");
+            let _ = writeln!(f, "fast_launch : {}", spec.fast_launch);
+            let _ = writeln!(f, "os/arch     : {}/{}", os.os, os.arch);
+            let _ = writeln!(f, "java        : {}", spec.java.display());
+            let _ = writeln!(f, "game dir    : {}", game_dir.display());
+            let _ = writeln!(f, "libraries   : {}", root.join("libraries").display());
+            let _ = writeln!(f, "memory      : {} MB", spec.memory_mb);
+            let _ = writeln!(f, "xstart      : {}", all.iter().any(|a| a == "-XstartOnFirstThread"));
+            let _ = writeln!(f, "cp entries  : {}", vars.get("classpath").map(|c| c.split(sep()).count()).unwrap_or(0));
+            let _ = writeln!(f, "total args  : {}", all.len());
+            let _ = writeln!(f, "\n# JVM args until the main class:");
+            for a in &all {
+                if a == "net.minecraft.client.main.Main"
+                    || a == crate::launch::forgewrapper::MAIN
+                    || a == "cpw.mods.bootstraplauncher.BootstrapLauncher"
+                {
+                    let _ = writeln!(f, "# -> main: {a}");
+                    break;
+                }
+                let _ = writeln!(f, "{a}");
+            }
         }
     }
     std::fs::create_dir_all(&game_dir).ok();

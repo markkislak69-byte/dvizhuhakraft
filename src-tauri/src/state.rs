@@ -2,7 +2,11 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager};
 
-#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
+fn yes() -> bool {
+    true
+}
+
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct Settings {
     pub username: String,
     #[serde(default)]
@@ -25,6 +29,29 @@ pub struct Settings {
     /// whatever the player chose in-game.
     #[serde(default)]
     pub language: String,
+    /// Быстрый запуск Forge через ForgeWrapper (без module-layer BootstrapLauncher).
+    #[serde(default = "yes")]
+    pub fast_launch: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            username: String::new(),
+            nickname_locked: false,
+            ram_mb: 0,
+            width: 0,
+            height: 0,
+            ui_scale: 0,
+            fullscreen: false,
+            skin_path: String::new(),
+            skin_model: String::new(),
+            version: String::new(),
+            loader: String::new(),
+            language: String::new(),
+            fast_launch: true,
+        }
+    }
 }
 
 impl Settings {

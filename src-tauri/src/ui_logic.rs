@@ -186,8 +186,10 @@ fn paint_static(app: &AppHandle) {
             "var lo = document.getElementById('langOptions'); if (lo) lo.innerHTML = {}; \
              var m = document.getElementById('loginMessage'); if (m) m.textContent = ''; \
              var mods = document.getElementById('modsButton'); if (mods) mods.hidden = {}; \
+             var pc = document.querySelector('.mode-card[data-mode=\\\"private\\\"]'); if (pc) pc.hidden = {}; \
              document.body.classList.toggle('dev-build', {});",
             jsh(&langs),
+            if cfg!(debug_assertions) { "false" } else { "true" },
             if cfg!(debug_assertions) { "false" } else { "true" },
             if cfg!(debug_assertions) { "true" } else { "false" }
         ),
@@ -707,6 +709,7 @@ fn paint_settings(app: &AppHandle) {
              var rp = document.getElementById('resolutionPreset'); if (rp) rp.value = {preset}; \
              var us = document.getElementById('uiScale'); if (us) us.value = '{ui_scale}'; \
              var fs = document.getElementById('fullscreenToggle'); if (fs) fs.checked = {fullscreen}; \
+             var fl = document.getElementById('fastLaunchToggle'); if (fl) fl.checked = {fast_launch}; \
              document.querySelectorAll('.resolution-option').forEach(function(b){{ b.classList.toggle('active', b.getAttribute('data-preset')=== {preset}); }}); \
              var rc=document.getElementById('resolutionCustom'); if(rc)rc.hidden={custom}; \
              var sm=document.getElementById('skinModel'); if(sm)sm.value={skin_model}; \
@@ -722,6 +725,7 @@ fn paint_settings(app: &AppHandle) {
             preset = s(if (st.width, st.height) == (1280,720) { "1280x720" } else if (st.width, st.height) == (1920,1080) { "1920x1080" } else if (st.width,st.height)==(2560,1440){ "2560x1440"} else {"custom"}),
             ui_scale = st.ui_scale,
             fullscreen = if st.fullscreen { "true" } else { "false" },
+            fast_launch = if st.fast_launch { "true" } else { "false" },
             custom = if (st.width, st.height) == (1280,720)
                 || (st.width, st.height) == (1920,1080)
                 || (st.width, st.height) == (2560,1440) { "true" } else { "false" },
@@ -870,7 +874,7 @@ struct ModeDef {
     grad_b: &'static str,
 }
 
-const MODES: [ModeDef; 1] = [
+const MODES_DEV: [ModeDef; 2] = [
     ModeDef {
         id: "capture",
         upper_label: "ЗАХВАТ ТОЧКИ",
@@ -879,11 +883,41 @@ const MODES: [ModeDef; 1] = [
         accent: "#4f9cf0",
         grad_a: "#0f2a45",
         grad_b: "#2a7ab0",
-    }
+    },
+    ModeDef {
+        id: "private",
+        upper_label: "ПРИВАТ",
+        subtitle: "Свой мир и приватный сервер",
+        description: "Приватный режим: играй в своём мире или заходи на свой сервер по IP. Без общего сетевого лобби.",
+        accent: "#7c6cf0",
+        grad_a: "#241640",
+        grad_b: "#5b4bd0",
+    },
 ];
 
+/// Публичная (релизная) сборка: без режима «Приват» и без модов.
+const MODES_RELEASE: [ModeDef; 1] = [ModeDef {
+    id: "capture",
+    upper_label: "ЗАХВАТ ТОЧКИ",
+    subtitle: "Современные бои",
+    description: "Командные сражения за точки: техника, оружие и тактика. Удерживай позиции и веди команду к победе.",
+    accent: "#4f9cf0",
+    grad_a: "#0f2a45",
+    grad_b: "#2a7ab0",
+}];
+
+/// Доступные режимы: релиз — только основной, dev — плюс «Приват».
+fn modes() -> &'static [ModeDef] {
+    if cfg!(debug_assertions) {
+        &MODES_DEV
+    } else {
+        &MODES_RELEASE
+    }
+}
+
 fn mode_of(id: &str) -> &'static ModeDef {
-    MODES.iter().find(|m| m.id == id).unwrap_or(&MODES[0])
+    let list = modes();
+    list.iter().find(|m| m.id == id).unwrap_or(&list[0])
 }
 
 fn mode_name(id: &str) -> &'static str {
@@ -984,7 +1018,7 @@ fn save_settings(app: &AppHandle) {
             &app,
             "(function(){ var g = function (id) { var e = document.getElementById(id); return e ? e.value : null; }; \
              var c = function (id) { var e = document.getElementById(id); return !!(e && e.checked); }; \
-             return { nick: g('nicknameInput'), ram: g('ramSlider'), width: g('resolutionWidth'), height: g('resolutionHeight'), ui_scale: g('uiScale'), fullscreen: c('fullscreenToggle'), skin_model: g('skinModel') }; })()",
+             return { nick: g('nicknameInput'), ram: g('ramSlider'), width: g('resolutionWidth'), height: g('resolutionHeight'), ui_scale: g('uiScale'), fullscreen: c('fullscreenToggle'), fast: c('fastLaunchToggle'), skin_model: g('skinModel') }; })()",
         )
         .await
         .ok()
@@ -1005,6 +1039,9 @@ fn save_settings(app: &AppHandle) {
             }
             if let Some(v) = f.get("fullscreen").and_then(Value::as_bool) {
                 st.fullscreen = v;
+            }
+            if let Some(v) = f.get("fast").and_then(Value::as_bool) {
+                st.fast_launch = v;
             }
             if let Some(v) = f.get("skin_model").and_then(Value::as_str) {
                 st.skin_model = if v == "slim" { "slim".into() } else { "classic".into() };

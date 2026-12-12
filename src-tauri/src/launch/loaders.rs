@@ -154,6 +154,9 @@ pub async fn install_forge(
                     compile_forge_mods(java, &installer, root, proc_log).await?;
                 }
             }
+            // Fast-start deps: ForgeWrapper + kept installer.
+            let _ = crate::launch::forgewrapper::ensure(root).await;
+            let _ = crate::launch::forgewrapper::ensure_installer(root, game_version, &forge).await;
             return Ok(candidate);
         }
     }
@@ -210,7 +213,9 @@ pub async fn install_forge(
     let real_id = normalize_forge_dir(root, game_version)
         .ok_or_else(|| "Установщик Forge не создал профиль версии".to_string())?;
     compile_forge_mods(java, &tmp, root, proc_log).await?;
-    let _ = std::fs::remove_file(&tmp);
+    // Keep the installer: ForgeWrapper needs it (and the shim) for fast launch.
+    let _ = crate::launch::forgewrapper::ensure(root).await;
+    let _ = crate::launch::forgewrapper::ensure_installer(root, game_version, &forge).await;
     proc_log(format!("Forge {forge} установлен"));
     Ok(real_id)
 }
