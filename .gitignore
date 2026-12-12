@@ -1,0 +1,8 @@
+node_modules
+.DS_Store
+Icon
+src-tauri/target
+src-tauri/icons-bak
+
+# Local Java runtimes are downloaded on demand
+src-tauri/resources/jre/

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Движуха Kraft</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- Top-level screens are siblings so neither can paint over or intercept the
+     other; `hidden` switches between them. -->
+<div class="titlebar" data-tauri-drag-region>
+  <div class="titlebar-mac" id="titlebarMac">
+    <button id="winClose" class="tl tl-close" data-act="winClose" title="Закрыть" aria-label="Закрыть"><span class="tl-x"></span></button>
+    <button id="winMin" class="tl tl-min" data-act="winMin" title="Свернуть" aria-label="Свернуть"><span class="tl-dash"></span></button>
+    <button id="winMax" class="tl tl-max" data-act="winMax" title="Полный экран" aria-label="Полный экран"><span class="tl-plus"></span></button>
+  </div>
+  <div class="titlebar-brand" data-tauri-drag-region><span class="brand-dot" id="brandDot"></span>ДВИЖУХА KRAFT</div>
+  <div class="titlebar-buttons" id="titlebarWin">
+    <button class="titlebar-btn" id="winMinWin" data-act="winMin" title="Свернуть" aria-label="Свернуть">
+      <svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+    </button>
+    <button class="titlebar-btn" id="winMaxWin" data-act="winMax" title="Развернуть" aria-label="Развернуть">
+      <svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+    </button>
+    <button class="titlebar-btn close" id="winCloseWin" data-act="winClose" title="Закрыть" aria-label="Закрыть">
+      <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="login-screen" id="loginScreen" hidden>
+  <div class="login-hero">
+    <div class="login-hero-glow"></div>
+    <div class="login-logo">
+      <div class="login-logo-icon"><img src="launcher.png" alt=""></div>
+      <div>
+        <div class="login-brand">ДВИЖУХА <b>KRAFT</b></div>
+        <div class="login-subtitle">MINECRAFT LAUNCHER</div>
+      </div>
+    </div>
+    <h1>Одна кнопка.<br>И ты в игре.</h1>
+    <ul class="login-features">
+      <li><span class="lf-dot"></span>Всё, что нужно для игры, скачается само</li>
+      <li><span class="lf-dot"></span>Свой ник и аватарка из Discord</li>
+      <li><span class="lf-dot"></span>Моды в один клик — прямо в лаунчере</li>
+    </ul>
+    <div class="login-hero-foot">Захват точки</div>
+  </div>
+
+  <div class="login-panel">
+    <div class="login-card">
+      <button type="button" class="discord-big" id="discordLogin" data-act="loginDiscord">
+        <span id="discordLoginLabel">ВОЙТИ ЧЕРЕЗ DISCORD</span>
+      </button>
+
+      <div class="remember-row" id="rememberRow">
+        <label class="remember">
+          <input type="checkbox" id="rememberMe" checked>
+          <span class="remember-box"></span>
+          <span>Запомнить меня</span>
+        </label>
+      </div>
+
+      <div id="discordStatus" class="discord-status" hidden></div>
+
+      <div id="loginMessage" class="login-message" role="status"></div>
+
+      <button type="button" class="link-button" id="switchAccount" data-act="switchAccount" hidden>← Другой аккаунт</button>
+    </div>
+  </div>
+</div>
+
+<div id="app" hidden>
+
+<div class="launcher">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo"><img src="launcher.png" alt=""></div>
+        <div>
+          <div class="brand-name">ДВИЖУХА <b>KRAFT</b></div>
+          <div class="brand-subtitle">MINECRAFT LAUNCHER</div>
+        </div>
+      </div>
+      <nav class="top-nav">
+        <button class="nav-button active" id="homeButton" data-act="navHome">Главная</button>
+        <button class="nav-button" id="modsButton" data-act="navMods" hidden>Моды</button>
+        <button class="nav-button" id="settingsButton" data-act="navSettings">Настройки</button>
+      </nav>
+      <button class="profile-display" id="profileCard" data-act="profile" title="Профиль">
+        <div class="profile-avatar" id="profileAvatar"><img src="launcher.png" alt=""></div>
+        <div class="profile-info">
+          <span class="profile-label">АККАУНТ</span>
+          <span id="profileName">Discord аккаунт</span>
+        </div>
+        <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="profile-menu" id="profileMenu" hidden>
+        <div class="profile-menu-head">
+          <div class="profile-avatar big" id="profileMenuAvatar"><img src="launcher.png" alt=""></div>
+          <div>
+            <div class="profile-menu-name" id="profileMenuName">Игрок</div>
+            <div class="profile-menu-sub" id="profileMenuSub">Discord</div>
+          </div>
+        </div>
+        <button type="button" class="menu-item" id="menuSettings" data-act="navSettings">Настройки</button>
+        <button type="button" class="menu-item" id="menuSwitchAccount" data-act="switchDiscord">Другой Discord аккаунт</button>
+        <button type="button" class="menu-item danger" id="menuLogout" data-act="logout">Выйти из аккаунта</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <aside class="mode-list">
+        <div class="mode-list-title">ИГРОВЫЕ РЕЖИМЫ</div>
+        <button class="mode-card selected" data-mode="capture" style="--thumb:url('modes/capture.jpg')">
+          <div class="mode-card-thumb"></div>
+          <div class="mode-card-content">
+            <div class="mode-card-name">Захват точки</div>
+            <div class="mode-card-subtitle">Современные бои</div>
+          </div>
+        </button>
+      </aside>
+
+      <aside class="launch-console" id="progressPanel">
+        <div class="console-head">
+          <div class="console-title">
+            <span class="console-pulse"></span>
+            <span id="progressStage">Подготовка</span>
+          </div>
+          <span class="console-percent" id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="console-log" id="progressLog"></div>
+      </aside>
+
+      <section class="hero">
+        <div class="hero-background" id="heroBackground"><div class="hero-topic-fill" id="heroTopicFill"></div></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-label">ДВИЖУХА KRAFT NETWORK</div>
+          <h1 id="heroTitle">Захват точки</h1>
+          <div class="hero-subtitle" id="heroSubtitle">Современные бои</div>
+          <p id="heroDescription">Командные сражения за точки: техника, оружие и тактика. Удерживай позиции и веди команду к победе.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-area">
+      <div class="launch-status">
+        <div class="status-indicator"></div>
+        <div>
+          <div class="status-title" id="statusTitle">Лаунчер готов</div>
+          <div class="status-description" id="statusDescription">Выбери игровой режим</div>
+        </div>
+      </div>
+      <div class="play-panel">
+        <div class="selected-mode-title" id="selectedModeTitle">ВЫБРАН РЕЖИМ: ЗАХВАТ ТОЧКИ</div>
+        <button class="play-button" id="playButton" data-act="play">ИГРАТЬ</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal" id="settingsModal" hidden>
+    <div class="settings-window">
+      <div class="settings-header">
+        <div>
+          <h2>Настройки</h2>
+          <div class="settings-subtitle">Профиль, игра и экран</div>
+        </div>
+        <button class="close-button" id="closeSettings" data-act="closeSettings">×</button>
+      </div>
+
+      <div class="settings-shell">
+        <nav class="settings-nav" aria-label="Разделы настроек">
+          <button type="button" class="settings-nav-button active" data-act="settingsPage" data-page="account">Аккаунт</button>
+          <button type="button" class="settings-nav-button" data-act="settingsPage" data-page="game">Игра</button>
+          <button type="button" class="settings-nav-button" data-act="settingsPage" data-page="display">Экран</button>
+        </nav>
+
+        <div class="settings-pages">
+          <section class="settings-page active" data-settings-panel="account">
+            <div class="settings-section account-section">
+              <div class="section-label"><span class="section-dot"></span>АККАУНТ</div>
+              <div class="account-row">
+                <div class="profile-avatar big" id="accountAvatar"><img src="launcher.png" alt=""></div>
+                <div class="account-meta">
+                  <div class="account-name" id="accountName">Аккаунт Discord</div>
+                  <div class="account-source" id="accountSource">Аккаунт Discord</div>
+                </div>
+                <button type="button" class="ghost-button" id="accountAction" data-act="account">Выйти</button>
+              </div>
+              <label>Игровой ник</label>
+              <input id="nicknameInput" type="text" placeholder="Введи ник один раз" maxlength="16">
+              <div class="settings-hint" id="nicknameHint"><span id="nickCount">0</span>/16 · Ник устанавливается один раз</div>
+            </div>
+
+            <div class="settings-section memory-section">
+              <div class="section-label"><span class="section-dot"></span>ПАМЯТЬ</div>
+              <div class="ram-row">
+                <div>
+                  <div class="ram-number" id="ramValue">4 ГБ</div>
+                  <div class="ram-mb" id="ramMb">4096 MB</div>
+                </div>
+                <div class="ram-badge">Выделено игре</div>
+              </div>
+              <input type="range" id="ramSlider" min="2" max="48" step="1" value="4">
+              <div class="slider-labels"><span>2 ГБ</span><span>24 ГБ</span><span>48 ГБ</span></div>
+            </div>
+          </section>
+
+          <section class="settings-page" data-settings-panel="game">
+            <div class="settings-section">
+              <div class="section-label"><span class="section-dot"></span>КОНФИГУРАЦИЯ ИГРЫ</div>
+              <div class="fixed-config">
+                <div class="fixed-config-item">
+                  <span class="fixed-config-label">Minecraft</span>
+                  <strong>1.20.1</strong>
+                </div>
+                <div class="fixed-config-item">
+                  <span class="fixed-config-label">Загрузчик</span>
+                  <strong>Forge</strong>
+                </div>
+              </div>
+              <div class="settings-hint" id="loaderHint">Версия и загрузчик фиксированы для совместимости сервера и модов.</div>
+            </div>
+
+            <div class="settings-section">
+              <div class="section-label"><span class="section-dot"></span>ЯЗЫК ИГРЫ</div>
+              <div class="lang-options" id="langOptions"></div>
+            </div>
+          </section>
+
+          <section class="settings-page" data-settings-panel="display">
+            <div class="settings-section">
+              <div class="section-label"><span class="section-dot"></span>РАЗРЕШЕНИЕ ЭКРАНА</div>
+              <select id="resolutionPreset" class="version-select">
+                <option value="1280x720">1280 × 720</option>
+                <option value="1920x1080">1920 × 1080</option>
+                <option value="2560x1440">2560 × 1440</option>
+                <option value="custom">Своё разрешение</option>
+              </select>
+              <div class="resolution-custom">
+                <label>Ширина</label>
+                <input id="resolutionWidth" type="number" min="854" max="7680" value="1280">
+                <label>Высота</label>
+                <input id="resolutionHeight" type="number" min="480" max="4320" value="720">
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="section-label"><span class="section-dot"></span>ИНТЕРФЕЙС И ОКНО</div>
+              <label for="uiScale">Масштаб интерфейса Minecraft</label>
+              <select id="uiScale" class="version-select">
+                <option value="1">Авто</option>
+                <option value="2">Стандартный ×2</option>
+                <option value="3">Крупный ×3</option>
+                <option value="4">Максимальный ×4</option>
+              </select>
+              <label class="fullscreen-row">
+                <input id="fullscreenToggle" type="checkbox">
+                <span>Запускать Minecraft во весь экран</span>
+              </label>
+            </div>
+          </section>
+          </div>
+        </div>
+        <button class="save-button" id="saveSettings" data-act="saveSettings">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal mods-modal" id="modsModal" hidden>
+    <div class="mods-window">
+      <div class="settings-header">
+        <div>
+          <h2>Моды</h2>
+          <div class="mods-subtitle"><span id="modsCount">0</span> модов · перетащи .jar сюда или нажми «Выбрать файлы»</div>
+        </div>
+        <div class="mods-head-actions">
+          <button class="ghost-button" id="modsOpenFolder" data-act="openModsDir">Папка модов</button>
+          <button class="ghost-button danger" id="modsRemoveAll" data-act="removeAllMods">Удалить все моды</button>
+          <button class="close-button" id="closeMods" data-act="closeMods">×</button>
+        </div>
+      </div>
+
+      <div class="mods-body">
+        <section class="mods-panel">
+          <div class="mods-dropzone" id="modsDropZone">
+            <div class="dz-icon" aria-hidden="true"></div>
+            <div class="dz-title">Перетащи .jar файлы модов</div>
+            <div class="dz-hint">или</div>
+            <button class="ghost-button" id="modsBrowse" data-act="modsBrowse">Выбрать файлы</button>
+            <input type="file" id="modsFileInput" accept=".jar" multiple hidden>
+          </div>
+
+          <div class="mods-list-head">
+            <span>УСТАНОВЛЕННЫЕ</span>
+            <span id="modsMessage"></span>
+          </div>
+          <div class="mods-grid" id="modsGrid"></div>
+          <div class="mods-empty" id="modsEmpty">Пока пусто — добавь первый мод</div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

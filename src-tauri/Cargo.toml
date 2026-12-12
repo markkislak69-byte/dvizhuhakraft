@@ -1,0 +1,44 @@
+[package]
+default-run = "dvizhuhacraft"
+name = "dvizhuhacraft"
+version = "1.0.0"
+description = "Движуха Kraft - Minecraft launcher"
+edition = "2024"
+rust-version = "1.92"
+
+[lib]
+name = "dvizhuhacraft_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "charset", "json", "stream", "query", "form", "system-proxy"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "process", "rt-multi-thread", "sync", "time"] }
+futures-util = "0.3"
+sha1 = { version = "0.11", default-features = false, features = ["alloc"] }
+zip = "9"
+uuid = { version = "1", features = ["v4"] }
+brotli = "8"
+tar = "0.4"
+flate2 = "1"
+md-5 = { version = "0.11", default-features = false }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+discord-rich-presence = "1.1.0"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

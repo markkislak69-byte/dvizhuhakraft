@@ -1,0 +1,3070 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080b10;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button {
+  font-family: inherit;
+}
+
+#app {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.launcher {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #080b10;
+}
+
+/* ВЕРХНЯЯ ПАНЕЛЬ */
+
+.topbar {
+  height: 85px;
+  min-height: 85px;
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  border-bottom: 1px solid #1c2530;
+  background: #0b1017;
+  gap: 30px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 43px;
+  height: 43px;
+  background: #2585ff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.brand-subtitle {
+  margin-top: 4px;
+  color: #738195;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.top-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+
+.nav-button {
+  border: 0;
+  background: transparent;
+  color: #8c99aa;
+  padding: 12px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.nav-button:hover,
+.nav-button.active {
+  background: #182332;
+  color: #ffffff;
+}
+
+.profile-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 13px;
+  background: #111720;
+  border: 1px solid #263241;
+  border-radius: 12px;
+}
+
+.profile-avatar {
+  width: 36px;
+  height: 36px;
+  background: #2585ff;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profile-label {
+  color: #8593a5;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+}
+
+#profileName {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ОСНОВНАЯ ОБЛАСТЬ */
+
+.content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+  transition: grid-template-columns .22s ease;
+  padding: 22px 22px 165px;
+}
+
+/* СПИСОК РЕЖИМОВ */
+
+.mode-list {
+  overflow: auto;
+}
+
+.mode-list-title {
+  color: #8492a5;
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.mode-card {
+  position: relative;
+  width: 100%;
+  height: 110px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  border: 1px solid #253140;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #111720;
+  background-position: center;
+  background-size: cover;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.mode-card:hover {
+  border-color: #4a80bb;
+  transform: translateY(-1px);
+}
+
+.mode-card.selected {
+  border: 1px solid #2585ff;
+  box-shadow: 0 0 0 1px rgba(37, 133, 255, 0.25);
+}
+
+.mode-card-content {
+  padding: 18px;
+}
+
+.mode-card-name {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.mode-card-subtitle {
+  color: #bdc9d8;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+/* ГЛАВНЫЙ БАННЕР */
+
+.hero {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #263241;
+  border-radius: 16px;
+  background: #111720;
+}
+
+.hero-background {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center 35%;
+  background-repeat: no-repeat;
+  background-color: #080b10;
+  transition: background-image 0.25s;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 11, 16, 0.82) 0%,
+    rgba(8, 11, 16, 0.42) 48%,
+    rgba(8, 11, 16, 0.08) 100%
+  );
+}
+
+.hero-content {
+  position: absolute;
+  left: 40px;
+  bottom: 45px;
+  z-index: 2;
+  max-width: 500px;
+}
+
+.hero-label {
+  color: #65aaff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.hero-content h1 {
+  font-size: clamp(28px, 3.2vw, 42px);
+  line-height: 1.12;
+  margin: 13px 0;
+  font-weight: 900;
+  text-wrap: balance;
+}
+
+.hero-subtitle {
+  color: #d3deeb;
+  font-size: 16px;
+}
+
+.hero-content p {
+  color: #aab8c9;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 14px;
+}
+
+/* НИЖНЯЯ ПАНЕЛЬ */
+
+.bottom-area {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 22px;
+  height: 125px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 20px;
+}
+
+.launch-status {
+  background: #111720;
+  border: 1px solid #263241;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  padding: 24px;
+  gap: 14px;
+}
+
+.status-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #36c980;
+  box-shadow: 0 0 12px rgba(54, 201, 128, 0.35);
+}
+
+.status-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.status-description {
+  color: #8795a7;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.play-panel {
+  background: #111720;
+  border: 1px solid #263241;
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.selected-mode-title {
+  text-align: center;
+  font-size: 11px;
+  color: #9baabc;
+}
+
+.play-button {
+  flex: 1;
+  border: 0;
+  border-radius: 10px;
+  background: #2585ff;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.play-button:hover {
+  background: #4295ff;
+}
+
+.play-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* ОКНО НАСТРОЕК */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+}
+
+.modal.visible {
+  display: flex;
+}
+
+.settings-window {
+  width: 480px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+  background: #111720;
+  border: 1px solid #293544;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.5);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26px;
+}
+
+.settings-header h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.close-button {
+  background: #202936;
+  border: 0;
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 22px;
+}
+
+.settings-section {
+  margin-bottom: 25px;
+}
+
+.section-label {
+  color: #9eabbc;
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  margin-bottom: 12px;
+}
+
+.settings-section label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+#nicknameInput {
+  width: 100%;
+  padding: 13px;
+  background: #080b10;
+  border: 1px solid #303b49;
+  color: white;
+  border-radius: 9px;
+  outline: none;
+  font-size: 15px;
+}
+
+#nicknameInput:focus {
+  border-color: #2585ff;
+}
+
+.settings-hint {
+  color: #7f8b9b;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+/* RAM */
+
+.ram-number {
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.ram-mb {
+  color: #8d9bad;
+  font-size: 13px;
+  margin-top: 4px;
+  margin-bottom: 18px;
+}
+
+#ramSlider {
+  width: 100%;
+  accent-color: #2585ff;
+  cursor: pointer;
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #8d9bad;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.version-box {
+  background: #0b1017;
+  border: 1px solid #252f3c;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.version-name {
+  font-size: 14px;
+}
+
+.save-button {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  background: #2585ff;
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.save-button:hover {
+  background: #4295ff;
+}
+
+/* АДАПТАЦИЯ */
+
+@media (max-width: 1150px) {
+  .content {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+  .content.installing { grid-template-columns: 250px minmax(0, 1fr); }
+
+  .bottom-area {
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+
+  .topbar {
+    gap: 18px;
+    padding: 0 18px;
+  }
+
+  .nav-button {
+    padding: 10px;
+  }
+}
+/* ===== ДВИЖУХА KRAFT BACKGROUND ===== */
+
+body {
+  background-image:
+    linear-gradient(rgba(5, 10, 20, 0.55), rgba(5, 10, 20, 0.8)),
+    url('./background.png');
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+/* LOGIN SCREEN */
+
+.login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 30%, #17243b 0%, #080b10 70%);
+}
+
+.login-card {
+  width: 420px;
+  max-width: calc(100vw - 40px);
+  padding: 36px;
+  background: #101722;
+  border: 1px solid #263449;
+  border-radius: 20px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+}
+
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.login-logo-icon {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #263d5c;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.login-brand {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.login-subtitle {
+  margin-top: 5px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #8293aa;
+}
+
+.login-card h2 {
+  margin: 0 0 8px;
+  font-size: 25px;
+  color: #fff;
+}
+
+.login-card p {
+  margin: 0 0 24px;
+  color: #8293aa;
+  font-size: 14px;
+}
+
+.login-card input {
+  width: 100%;
+  height: 48px;
+  margin-bottom: 12px;
+  padding: 0 14px;
+  border: 1px solid #29384d;
+  border-radius: 10px;
+  background: #0a1019;
+  color: white;
+  outline: none;
+}
+
+.login-card input:focus {
+  border-color: #527eb7;
+}
+
+.login-card button {
+  width: 100%;
+  height: 46px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#loginButton {
+  background: #416fa8;
+  color: white;
+}
+
+#registerButton {
+  background: #1b2736;
+  color: #dce7f5;
+}
+
+#discordLogin {
+  background: #5865f2;
+  color: white;
+}
+
+#loginMessage {
+  margin-top: 15px;
+  text-align: center;
+  font-size: 13px;
+  color: #8fa4bf;
+}
+/* Password eye */
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.password-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: #a9b8cc;
+  cursor: pointer;
+}
+
+/* Forgot password */
+#forgotPassword {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #8ca9ce;
+  font-size: 12px;
+  text-align: right;
+  margin: 0 0 14px;
+  cursor: pointer;
+}
+
+/* OR divider and Discord dropdown */
+.login-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: #7e91a9;
+  font-size: 12px;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #27364a;
+}
+
+#discordArrow {
+  border: none;
+  background: transparent;
+  color: #8ca9ce;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+#discordArrow.open {
+  transform: rotate(180deg);
+}
+
+#discordOptions {
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+#discordLogin {
+  width: 100%;
+  background: #5865f2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+}
+/* Более яркий экран авторизации */
+.login-screen {
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(35, 115, 255, 0.22), transparent 65%),
+    #080d18;
+}
+
+.login-card {
+  border: 1px solid rgba(65, 145, 255, 0.35);
+  box-shadow:
+    0 0 35px rgba(0, 110, 255, 0.12),
+    0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.login-logo-icon {
+  background: linear-gradient(135deg, #1685ff, #45c3ff);
+  box-shadow: 0 0 22px rgba(35, 140, 255, 0.4);
+}
+
+.login-brand {
+  color: #ffffff;
+}
+
+.login-subtitle {
+  color: #57b8ff;
+}
+
+.login-card input {
+  border: 1px solid #304a6d;
+  background: #101c2e;
+  color: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-card input:focus {
+  border-color: #3998ff;
+  box-shadow: 0 0 0 3px rgba(40, 135, 255, 0.15);
+  outline: none;
+}
+
+#loginButton {
+  background: linear-gradient(135deg, #1677ff, #36a9ff);
+  color: white;
+  box-shadow: 0 4px 18px rgba(25, 115, 255, 0.25);
+}
+
+#loginButton:hover {
+  filter: brightness(1.15);
+}
+
+#registerButton {
+  border: 1px solid #347fce;
+  color: #76bdff;
+  background: rgba(25, 100, 200, 0.12);
+}
+
+#registerButton:hover {
+  background: rgba(35, 125, 235, 0.22);
+}
+
+#forgotPassword {
+  color: #55b4ff;
+}
+
+.password-eye,
+.discord-arrow {
+  color: #70bdff;
+}
+
+.login-divider {
+  color: #58aaff;
+}
+
+#discordLogin {
+  background: linear-gradient(135deg, #5865f2, #7985ff);
+}
+
+/* Поле пароля и глазок */
+.password-wrapper {
+  position: relative !important;
+  width: 100% !important;
+  display: block !important;
+}
+
+.password-wrapper input {
+  width: 100% !important;
+  padding-right: 48px !important;
+}
+
+#togglePassword.password-eye {
+  position: absolute !important;
+  right: 8px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: none !important;
+  color: #8fcaff !important;
+  cursor: pointer;
+}
+
+#togglePassword svg {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Стрелка строго по центру */
+#discordArrow.discord-arrow {
+  position: relative !important;
+  display: flex !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  margin: 0 auto 12px !important;
+  background: transparent !important;
+  border: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#discordArrow svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+#togglePassword.password-eye {
+  top: calc(50% - 3px) !important;
+}
+
+#togglePassword.password-eye svg {
+  width: 20px !important;
+  height: 20px !important;
+  display: block !important;
+}
+
+/* Эффект физического нажатия кнопок */
+.login-card button:not(.password-eye):not(.discord-arrow) {
+  transition:
+    transform 0.1s ease,
+    filter 0.1s ease,
+    box-shadow 0.1s ease;
+}
+
+.login-card button:not(.password-eye):not(.discord-arrow):active {
+  transform: translateY(3px) scale(0.98);
+  filter: brightness(0.85);
+  box-shadow: none;
+}
+
+/* Забыли пароль — по центру под регистрацией */
+#forgotPassword {
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+  margin: 12px auto 4px !important;
+  padding: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #55b4ff !important;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ===== TAURI TITLEBAR ===== */
+.titlebar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 34px;
+  box-sizing: border-box;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(8, 11, 16, 0.92);
+  border-bottom: 1px solid #141c26;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+/* Equal flexible sides keep the brand exactly centered. */
+.titlebar > * { flex: 0 0 auto; }
+.titlebar-mac, .titlebar-buttons { min-width: 120px; box-sizing: border-box; }
+.titlebar-buttons { justify-content: flex-end; }
+.titlebar-brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  padding-left: 0 !important;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #5d7089;
+  font-weight: 700;
+  line-height: 1;
+}
+.titlebar-buttons { display: flex; -webkit-app-region: no-drag; }
+.titlebar-btn {
+  width: 46px; height: 34px;
+  padding: 0; margin: 0; line-height: 0;
+  display: grid; place-items: center;
+  background: transparent; border: 0; color: #8ea1b8; cursor: pointer;
+}
+.titlebar-btn svg { width: 12px; height: 12px; }
+.titlebar-btn:hover { background: #18222f; color: #fff; }
+.titlebar-btn.close:hover { background: #d93a45; color: #fff; }
+
+/* macOS traffic lights */
+.titlebar-mac {
+  display: none; gap: 8px; padding-left: 14px;
+  height: 100%; align-items: center; margin: 0;
+  -webkit-app-region: no-drag;
+}
+body.mac .titlebar-mac { display: flex !important; }
+body.mac .titlebar-buttons { display: none !important; }
+body.mac .titlebar-brand { padding-left: 0; }
+.tl {
+  width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0;
+  margin: 0; flex: 0 0 12px;
+  display: block; cursor: default;
+  font-size: 0; position: relative;
+}
+.tl span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.tl span { opacity: 0; transition: opacity .12s; }
+.titlebar-mac:hover .tl span { opacity: 1; }
+.tl-close { background: #ff5f57; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25); }
+.tl-close:hover { background: #ff5f57; filter: brightness(1.08); }
+.tl-min { background: #febc2e; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25); }
+.tl-max { background: #28c840; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25); }
+.tl-x, .tl-x::after { position: absolute; width: 6px; height: 1.2px; background: #4d0f0e; border-radius: 1px; }
+.tl-x { transform: rotate(45deg); }
+.tl-x::after { content: ""; transform: rotate(-90deg); left: 0; top: 0; }
+.tl-dash { position: absolute; width: 6px; height: 1.2px; background: #614a0f; border-radius: 1px; }
+.tl-plus, .tl-plus::after { position: absolute; height: 1.2px; width: 6px; background: #0b4a16; border-radius: 1px; }
+.tl-plus::after { content: ""; transform: rotate(90deg); left: 0; top: 0; }
+body.mac .brand-dot { display: none; }
+.brand-dot { display: none; }
+#app {
+  padding-top: 34px;
+  height: 100vh;
+}
+.login-screen { padding-top: 34px; }
+
+/* ===== PASSWORD RECOVERY ===== */
+.recovery-modal {
+  position: fixed; inset: 0; z-index: 99999;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(3, 7, 14, 0.94);
+}
+.recovery-card {
+  width: 340px; max-width: calc(100% - 40px); padding: 30px;
+  background: #111a28; border: 1px solid #263c58; border-radius: 16px; color: #fff;
+}
+.recovery-card h2 { margin: 0 0 10px; text-align: center; }
+.recovery-card p { color: #9eafc5; text-align: center; font-size: 14px; }
+.recovery-card input {
+  width: 100%; box-sizing: border-box; padding: 13px; margin: 10px 0;
+  background: #0a111c; color: #fff; border: 1px solid #344963; border-radius: 8px;
+}
+.recovery-card button {
+  width: 100%; padding: 14px; margin-top: 15px;
+  background: #267de5; color: #fff; border: 0; border-radius: 8px; font-weight: bold; cursor: pointer;
+}
+.recovery-card .recovery-message { font-size: 13px; }
+
+.version-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(0,0,0,0.35);
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+}
+.version-select:focus { border-color: #6c5ce7; }
+
+/* ===== Полировка внешнего вида ===== */
+
+:root {
+  --accent: #3d9bff;
+  --accent-soft: rgba(61, 155, 255, 0.12);
+  --surface: rgba(17, 23, 32, 0.72);
+  --edge: rgba(120, 160, 210, 0.16);
+}
+
+.launcher {
+  background:
+    radial-gradient(900px 520px at 78% -8%, rgba(61, 155, 255, 0.16), transparent 60%),
+    radial-gradient(700px 480px at 8% 105%, rgba(54, 201, 128, 0.09), transparent 65%),
+    #080b10;
+}
+
+.topbar {
+  background: rgba(11, 16, 23, 0.82);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--edge);
+}
+
+.brand-logo,
+.profile-avatar {
+  background: linear-gradient(140deg, #62b6ff, #2585ff 55%, #1b5fd0);
+  box-shadow: 0 6px 18px rgba(37, 133, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.nav-button {
+  position: relative;
+  font-weight: 600;
+}
+
+.nav-button.active {
+  background: var(--accent-soft);
+  color: #eaf4ff;
+  box-shadow: inset 0 0 0 1px rgba(61, 155, 255, 0.35);
+}
+
+.profile-display {
+  background: var(--surface);
+  border-color: var(--edge);
+  backdrop-filter: blur(12px);
+}
+
+.mode-card {
+  background-color: var(--surface);
+  border-color: var(--edge);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.mode-card:hover {
+  border-color: rgba(97, 176, 255, 0.7);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
+}
+
+.mode-card.selected {
+  border-color: var(--accent);
+  background: linear-gradient(120deg, rgba(61, 155, 255, 0.16), rgba(17, 23, 32, 0.7));
+  box-shadow: 0 0 0 1px rgba(61, 155, 255, 0.35), 0 14px 32px rgba(37, 133, 255, 0.18);
+}
+
+.mode-card.selected::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.hero {
+  border-color: var(--edge);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+}
+
+.hero-overlay {
+  background:
+    linear-gradient(90deg, rgba(8, 11, 16, 0.9) 0%, rgba(8, 11, 16, 0.45) 50%, rgba(8, 11, 16, 0.1) 100%),
+    linear-gradient(0deg, rgba(8, 11, 16, 0.55), transparent 45%);
+}
+
+.hero-content h1 {
+  background: linear-gradient(92deg, #ffffff 20%, #a8d4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-label {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(61, 155, 255, 0.3);
+}
+
+.launch-status,
+.play-panel {
+  background: var(--surface);
+  border-color: var(--edge);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+.status-indicator {
+  background: #36c980;
+  box-shadow: 0 0 0 4px rgba(54, 201, 128, 0.15), 0 0 16px rgba(54, 201, 128, 0.55);
+}
+
+.play-button {
+  background: linear-gradient(135deg, #4aa6ff, #2585ff 60%, #1d6fe0);
+  box-shadow: 0 10px 26px rgba(37, 133, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  letter-spacing: 1.5px;
+  transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+}
+
+.play-button:hover {
+  background: linear-gradient(135deg, #62b6ff, #3d92ff 60%, #2585ff);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(37, 133, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.play-button:active {
+  transform: translateY(0);
+}
+
+/* ===== Окно модов ===== */
+
+.mods-window {
+  width: 1020px;
+  max-width: 100%;
+  height: min(86vh, 720px);
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(61,155,255,0.08), transparent 60%),
+    linear-gradient(180deg, #131a24, #0e141c);
+  border: 1px solid rgba(61,155,255,0.18);
+  border-radius: 18px;
+  padding: 22px 24px 24px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.mods-window .settings-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 16px;
+}
+.mods-window .settings-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mods-window .settings-header h2::before {
+  content: "";
+  width: 4px; height: 20px; border-radius: 3px;
+  background: linear-gradient(180deg, #4aa3ff, #2b6fd6);
+  box-shadow: 0 0 12px rgba(61,155,255,0.5);
+}
+.mods-window .close-button {
+  width: 34px; height: 34px; border-radius: 10px; font-size: 20px; line-height: 1;
+}
+
+.mods-subtitle {
+  color: #8492a5;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.mods-head-actions { display: flex; gap: 10px; align-items: center; }
+
+.ghost-button {
+  background: rgba(61, 155, 255, 0.1);
+  border: 1px solid rgba(61, 155, 255, 0.28);
+  color: #cfe6ff;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.ghost-button:hover { background: rgba(61, 155, 255, 0.2); }
+
+.mods-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.mods-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(17, 23, 32, 0.7);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.mods-dropzone {
+  border: 1.5px dashed rgba(120, 170, 230, 0.35);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  background: rgba(61, 155, 255, 0.04);
+  transition: 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.mods-dropzone.drag {
+  border-color: var(--accent);
+  background: rgba(61, 155, 255, 0.16);
+  transform: scale(1.01);
+}
+.dz-icon { font-size: 26px; color: var(--accent); }
+.dz-title { font-weight: 700; }
+.dz-hint { color: #8492a5; font-size: 12px; }
+
+.mods-list-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  color: #9eabbc;
+  margin-top: 4px;
+}
+#modsMessage { color: #7fd4a3; font-size: 11px; letter-spacing: 0; }
+#modsMessage.error { color: #ff8a8a; }
+
+.mods-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mod-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.mod-card:hover { background: rgba(61, 155, 255, 0.08); }
+.mod-icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  background: linear-gradient(140deg, #62b6ff, #2585ff 60%, #1b5fd0);
+}
+.mod-meta { min-width: 0; flex: 1; }
+.mod-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mod-size { color: #7d8b9e; font-size: 11px; margin-top: 2px; }
+.mod-remove {
+  width: auto;
+  min-width: 78px;
+  height: 34px;
+  background: rgba(125, 139, 158, 0.08);
+  border: 1px solid rgba(143, 160, 180, 0.18);
+  color: #aebbd0;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0 10px;
+  flex: 0 0 auto;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.035),
+    2px 2px 0 rgba(3, 8, 15, 0.45);
+}
+.mod-remove:hover {
+  background: rgba(255, 90, 90, 0.14);
+  border-color: rgba(255, 118, 118, 0.38);
+  color: #ffaaaa;
+}
+
+.mod-remove:active {
+  transform: translateY(2px);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.16);
+}
+
+.mods-empty { color: #6f7d90; font-size: 13px; text-align: center; padding: 18px; }
+
+.cf-head { display: flex; align-items: center; justify-content: space-between; }
+.admin-toggle { background: transparent; border: 1px solid transparent; color: #55647a; border-radius: 8px; width: 30px; height: 30px; cursor: pointer; font-size: 15px; transition: 0.2s; }
+.admin-toggle:hover { color: white; border-color: #263241; background: #151d27; }
+.admin-toggle.active { color: var(--accent); border-color: rgba(37,133,255,0.45); background: rgba(37,133,255,0.1); }
+.cf-search { display: flex; gap: 8px; }
+.cf-search input,
+.cf-key-row input {
+  flex: 1;
+  background: #0d131a;
+  border: 1px solid #263241;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: white;
+  font-size: 13px;
+  outline: none;
+}
+.cf-search input:focus, .cf-key-row input:focus { border-color: var(--accent); }
+.cf-key-row { display: flex; flex-direction: column; gap: 8px; background: rgba(37,133,255,0.06); border: 1px dashed rgba(37,133,255,0.35); border-radius: 12px; padding: 12px; }
+.cf-key-row input { flex: none; }
+.cf-key-note { color: #8fa0b4; font-size: 11.5px; }
+.cf-key-actions { display: flex; gap: 8px; }
+.ghost-button.danger { color: #ff9a9a; }
+.ghost-button.danger:hover { background: rgba(255, 90, 90, 0.12); }
+.cf-search-button {
+  background: linear-gradient(135deg, #4aa6ff, #2585ff);
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+.cf-results {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cf-loading { color: #7d8b9e; font-size: 13px; padding: 12px; }
+.cf-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.cf-logo { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; flex: none; background: #1a2432; display: flex; align-items: center; justify-content: center; color: #7d8b9e; }
+.cf-info { flex: 1; min-width: 0; }
+.cf-name { font-weight: 800; font-size: 13px; }
+.cf-summary { color: #8fa0b4; font-size: 11.5px; margin-top: 2px; }
+.cf-meta { color: #6f7d90; font-size: 10.5px; margin-top: 4px; }
+.cf-install {
+  flex: none;
+  background: rgba(54, 201, 128, 0.14);
+  border: 1px solid rgba(54, 201, 128, 0.4);
+  color: #7fe0ad;
+  border-radius: 9px;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.cf-install:hover { background: rgba(54, 201, 128, 0.24); }
+.cf-install:disabled { opacity: 0.6; cursor: default; }
+
+/* ---- Discord OAuth: paste fallback + admin key row ---- */
+.discord-paste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px dashed rgba(37, 133, 255, 0.35);
+  border-radius: 12px;
+  background: rgba(37, 133, 255, 0.06);
+}
+.discord-paste p { margin: 0; color: #8fa0b4; font-size: 12px; line-height: 1.4; }
+.discord-paste code { color: #7fb2ff; }
+.discord-paste input {
+  background: #0d131a;
+  border: 1px solid #263241;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: white;
+  font-size: 12.5px;
+  outline: none;
+}
+.discord-paste input:focus { border-color: var(--accent); }
+.discord-paste-actions { display: flex; gap: 8px; }
+.discord-paste .paste-confirm,
+.discord-paste .paste-cancel {
+  flex: 1;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+}
+.discord-paste .paste-confirm { background: linear-gradient(135deg, #4aa6ff, #2585ff); color: white; }
+.discord-paste .paste-confirm:disabled { opacity: 0.6; cursor: default; }
+.discord-paste .paste-cancel { background: #1a2432; color: #c8d2df; }
+.discord-paste .paste-cancel:hover { background: #223044; }
+
+/* ---- Press feedback for every clickable control ---- */
+button { transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s; }
+button:not(:disabled):active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.play-button:not(:disabled):active {
+  transform: translateY(2px) scale(0.985);
+  background: #1d74e0;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 0 rgba(37, 133, 255, 0);
+}
+.mod-card { transition: transform 0.12s ease, background 0.2s, border-color 0.2s; }
+.mod-card:hover { background: rgba(255, 255, 255, 0.06); border-color: #2b3a4d; }
+.cf-card { transition: background 0.2s, transform 0.12s; }
+.cf-card:hover { background: rgba(255, 255, 255, 0.06); }
+.mod-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #2585ff, #1a4f99);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  color: white;
+}
+.mod-meta { flex: 1; min-width: 0; }
+.mod-name { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mod-size { font-size: 10.5px; color: #6f7d90; margin-top: 2px; }
+.mods-list-head .error, #modsMessage.error { color: #ff8a8a; }
+
+/* ---- Window responsive floor ---- */
+/* ---- Hero entrance animation on mode switch ---- */
+.hero-content { animation: heroIn 0.35s ease both; }
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-background { animation: bgIn 0.45s ease both; object-fit: cover; }
+@keyframes bgIn {
+  from { transform: scale(1.04); opacity: 0.6; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (max-width: 1100px) {
+  .hero-content h1 { font-size: 34px; }
+  .bottom-area { grid-template-columns: minmax(0, 1fr) 330px; }
+}
+
+/* МИНИАТЮРЫ В КАРТОЧКАХ РЕЖИМОВ */
+
+.mode-card {
+  padding: 0;
+  gap: 0;
+}
+
+.mode-card-thumb {
+  position: relative;
+  flex: 0 0 86px;
+  align-self: stretch;
+  background: var(--thumb, none) #0a0f16 center / cover no-repeat;
+  border-right: 1px solid var(--edge);
+  filter: saturate(0.75) brightness(0.85);
+  transition: filter 0.25s, flex-basis 0.25s;
+}
+
+.mode-card-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 55%, rgba(17, 23, 32, 0.95));
+}
+
+.mode-card:hover .mode-card-thumb,
+.mode-card.selected .mode-card-thumb {
+  filter: none;
+}
+
+.mode-card.selected .mode-card-thumb {
+  flex-basis: 104px;
+}
+
+.mode-card-content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.mode-card.selected .mode-card-thumb::after {
+  background: linear-gradient(90deg, transparent 55%, rgba(17, 23, 32, 0.85));
+}
+
+.mode-card.selected {
+  background: linear-gradient(120deg, rgba(61, 155, 255, 0.16), rgba(17, 23, 32, 0.7)) !important;
+}
+
+.hero-content::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin-top: 22px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), rgba(88, 101, 242, 0.6) 55%, transparent);
+}
+
+/* ===== ЛЕВАЯ КОНСОЛЬ ЗАПУСКА ===== */
+
+.launch-console {
+  display: none;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 14px 10px;
+  background: linear-gradient(180deg, rgba(17, 23, 32, 0.95), rgba(10, 14, 20, 0.95));
+  border: 1px solid var(--edge, #263241);
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+  animation: console-in .18s ease-out;
+}
+@keyframes console-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+.launch-console.visible { display: flex; }
+.content.installing { grid-template-columns: 240px 320px minmax(0, 1fr); }
+.content:not(.installing) > .launch-console { display: none; }
+
+.console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.console-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #cfe2f7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.console-pulse {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #3d9bff;
+  box-shadow: 0 0 0 0 rgba(61, 155, 255, 0.5);
+  animation: pulse 1.4s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(61, 155, 255, 0.5); }
+  70% { box-shadow: 0 0 0 8px rgba(61, 155, 255, 0); }
+}
+.console-percent {
+  font: 700 12px ui-monospace, Menlo, monospace;
+  color: #8fbcf0;
+}
+.launch-console .progress-track { height: 4px; margin-bottom: 10px; }
+.console-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font: 11px/1.55 ui-monospace, Menlo, monospace;
+  color: #8fa3b9;
+  white-space: pre-wrap;
+  word-break: break-word;
+  scrollbar-width: thin;
+}
+.console-log .entry { padding: 1px 0; }
+.console-log .entry .t { color: #4d6178; margin-right: 6px; }
+.console-log .entry.path { color: #6f8fb0; padding-left: 14px; }
+.console-log .entry.ok { color: #86d3a6; }
+.console-log .entry.err { color: #ff8b8b; }
+.console-log .entry.info { color: #cfe2f7; }
+.console-log::-webkit-scrollbar { width: 6px; }
+.console-log::-webkit-scrollbar-thumb { background: #2a3a4d; border-radius: 3px; }
+
+/* ===== НАСТРОЙКИ (обновлённый вид) ===== */
+
+.settings-window {
+  width: 520px;
+  padding: 26px 26px 22px;
+  background: linear-gradient(180deg, #131a24, #0f141c);
+  border: 1px solid #2a3646;
+}
+.settings-header { margin-bottom: 20px; }
+.settings-subtitle {
+  color: #7f8b9b;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.settings-section {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: #0c1118;
+  border: 1px solid #212c39;
+  border-radius: 13px;
+}
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8fa2b8;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  margin-bottom: 12px;
+}
+.section-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: #2585ff;
+  box-shadow: 0 0 8px rgba(37, 133, 255, .7);
+}
+.settings-section label {
+  color: #c3cfdd;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+.settings-window #nicknameInput {
+  padding: 11px 12px;
+  font-size: 14px;
+  background: #060910;
+  border-radius: 10px;
+  transition: border-color .15s;
+}
+.ram-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.ram-number { font-size: 26px; letter-spacing: -.5px; }
+.ram-mb { margin: 2px 0 0; font-size: 12px; }
+.ram-badge {
+  font-size: 11px;
+  color: #8fa2b8;
+  background: #131b25;
+  border: 1px solid #263241;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+#ramSlider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2585ff var(--fill, 25%), #1c2733 var(--fill, 25%));
+  outline: none;
+}
+#ramSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #2585ff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+  cursor: pointer;
+}
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; }
+.field .version-select { width: 100%; }
+.settings-window .version-select {
+  padding: 10px 12px;
+  background: #060910;
+  border: 1px solid #2a3646;
+  border-radius: 10px;
+  color: #e6edf5;
+  font-size: 13.5px;
+}
+.settings-window .settings-hint { margin-top: 10px; font-size: 11.5px; }
+
+.lang-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lang-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: #060910;
+  border: 1px solid #2a3646;
+  border-radius: 10px;
+  color: #c3cfdd;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color .15s, background .15s;
+}
+.lang-option span { font-size: 10.5px; color: #6f8096; font-family: ui-monospace, Menlo, monospace; }
+.lang-option:hover { border-color: #3b4a5d; }
+.lang-option.active,
+.lang-option.selected {
+  border-color: #2585ff;
+  background: rgba(37, 133, 255, .12);
+}
+.lang-option.active b,
+.lang-option.selected b { color: #fff; }
+.lang-option.active span,
+.lang-option.selected span { color: #7fb4ff; }
+.save-button {
+  margin-top: 6px;
+  padding: 13px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #3290ff, #1f74e6);
+  box-shadow: 0 8px 22px rgba(37, 133, 255, .25);
+}
+@media (max-width: 1150px) {
+  .settings-window { width: 100%; }
+}
+
+/* ===== Экран входа (Discord) ===== */
+
+.login-screen {
+  background:
+    radial-gradient(900px 600px at 18% 22%, rgba(88, 101, 242, 0.18), transparent 62%),
+    radial-gradient(760px 520px at 88% 90%, rgba(37, 133, 255, 0.14), transparent 65%),
+    #070a10;
+  padding: 44px 32px 24px;
+  gap: 48px;
+}
+
+.login-hero {
+  position: relative;
+  flex: 1 1 520px;
+  max-width: 620px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  isolation: isolate;
+}
+
+.login-hero-glow {
+  position: absolute;
+  z-index: -1;
+  width: 460px;
+  height: 460px;
+  left: -120px;
+  top: -40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(88, 101, 242, 0.28), rgba(37, 133, 255, 0.1) 45%, transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.login-hero .login-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: default;
+}
+
+.login-hero h1 {
+  margin: 0;
+  font-size: clamp(40px, 4.4vw, 62px);
+  line-height: 1.04;
+  letter-spacing: -1.4px;
+  color: #f4f8ff;
+  font-weight: 800;
+}
+
+.login-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 440px;
+}
+
+.login-features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #b7c4d6;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.lf-dot {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(88, 101, 242, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(124, 136, 255, 0.4);
+  position: relative;
+}
+
+.lf-dot::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: #8f9bff;
+}
+
+.login-hero-foot {
+  margin-top: auto;
+  padding-top: 22px;
+  border-top: 1px solid rgba(120, 160, 210, 0.12);
+  color: #64738a;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+.login-panel {
+  flex: 0 0 430px;
+  display: flex;
+  justify-content: center;
+}
+
+.login-screen .login-card {
+  width: 430px;
+  max-width: 100%;
+  padding: 34px 32px 26px;
+  background: linear-gradient(180deg, rgba(22, 29, 42, 0.96), rgba(13, 18, 27, 0.98));
+  border: 1px solid rgba(97, 120, 165, 0.24);
+  border-radius: 22px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-screen .login-card h2 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: -0.4px;
+  color: #f4f8ff;
+}
+
+.login-screen .login-card p {
+  margin: -6px 0 0;
+  color: #8b9ab0;
+  font-size: 14px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  width: 100%;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(8, 12, 19, 0.8);
+  border: 1px solid rgba(97, 120, 165, 0.18);
+  border-radius: 12px;
+}
+
+.auth-tab {
+  width: 100%;
+  height: 42px;
+  min-height: 42px;
+  margin: 0 !important;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  line-height: 1;
+  border-radius: 9px;
+  background: transparent;
+  border: none;
+  color: #8593a5;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: rgba(88, 101, 242, 0.2);
+  color: #e9edff;
+  box-shadow: inset 0 0 0 1px rgba(124, 136, 255, 0.4);
+}
+
+.login-screen .discord-big {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: 100%;
+  padding: 15px 16px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #6671f5, #5561e6);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(88, 101, 242, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.login-screen .discord-big:hover { filter: brightness(1.08); }
+.login-screen .discord-big:active { transform: translateY(1px); }
+.login-screen .discord-big svg { width: 21px; height: 21px; }
+
+.login-screen .discord-big.busy {
+  cursor: progress;
+  background: linear-gradient(180deg, #4b55c8, #424cc0);
+  box-shadow: none;
+}
+
+.login-screen .discord-big.busy svg { animation: discordPulse 1.2s ease-in-out infinite; }
+
+@keyframes discordPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.remember-row { display: flex; }
+
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #a9b6c8;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.remember input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.remember-box {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1px solid #34466a;
+  background: #0b1018;
+  position: relative;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.remember input:checked + .remember-box {
+  background: #5865f2;
+  border-color: #7c88ff;
+}
+
+.remember input:checked + .remember-box::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1.5px;
+  width: 4px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.remember input:focus-visible + .remember-box {
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.3);
+}
+
+.discord-status {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: rgba(88, 101, 242, 0.1);
+  border: 1px solid rgba(124, 136, 255, 0.28);
+  color: #c9d2ff;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.discord-paste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.paste-field {
+  display: flex;
+  gap: 8px;
+}
+
+.paste-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid #2c3a52;
+  background: #0a0f17;
+  color: #e7eef8;
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.paste-field input:focus {
+  outline: none;
+  border-color: #5865f2;
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.18);
+}
+
+.paste-confirm {
+  padding: 0 16px;
+  border: none;
+  border-radius: 10px;
+  background: #2a3a56;
+  color: #e7eef8;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+}
+
+.paste-confirm:hover { background: #34486b; }
+
+.login-screen .login-message {
+  min-height: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #8b9ab0;
+}
+
+.login-screen .login-message:empty { display: none; }
+
+.login-screen .login-message.error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 86, 86, 0.09);
+  border: 1px solid rgba(255, 110, 110, 0.28);
+  color: #ffb3b3;
+}
+
+.login-screen .login-message.ok {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(54, 201, 128, 0.09);
+  border: 1px solid rgba(54, 201, 128, 0.3);
+  color: #9ff0c4;
+}
+
+.login-terms {
+  color: #66748a;
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.login-terms a {
+  color: #8f9bff;
+  text-decoration: none;
+}
+
+.login-terms a:hover { text-decoration: underline; }
+
+.login-screen .link-button {
+  align-self: center;
+  background: transparent;
+  border: none;
+  color: #8f9bff;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.login-screen .link-button:hover { color: #b4bcff; }
+
+/* ===== Профиль и меню аккаунта ===== */
+
+.topbar {
+  position: relative;
+  z-index: 100;
+}
+
+.profile-display {
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.profile-display:hover,
+.profile-display.open {
+  border-color: rgba(97, 176, 255, 0.5);
+}
+
+.profile-display.guest .profile-avatar {
+  background: linear-gradient(140deg, #44526a, #2c3a52);
+  box-shadow: none;
+}
+
+.profile-chevron {
+  width: 15px;
+  height: 15px;
+  color: #6f8096;
+  transition: transform 0.15s;
+}
+
+.profile-display.open .profile-chevron { transform: rotate(180deg); }
+
+.profile-avatar.has-photo {
+  background-size: cover;
+  background-position: center;
+  color: transparent;
+}
+
+.profile-menu {
+  position: absolute;
+  top: calc(100% - 2px);
+  right: 18px;
+  z-index: 1000;
+  width: 250px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #121a26;
+  border: 1px solid rgba(120, 160, 210, 0.2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.profile-menu[hidden] { display: none; }
+
+.profile-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 8px 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(120, 160, 210, 0.12);
+}
+
+.profile-menu-head .profile-avatar.big { width: 40px; height: 40px; border-radius: 12px; font-size: 16px; }
+
+.profile-menu-name {
+  color: #f1f6fc;
+  font-size: 14px;
+  font-weight: 700;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-menu-sub {
+  color: #6f8096;
+  font-size: 11.5px;
+  margin-top: 2px;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: 10px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #c7d3e2;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:hover { background: rgba(61, 155, 255, 0.1); color: #fff; }
+
+.menu-item.danger { color: #ff9b9b; }
+.menu-item.danger:hover { background: rgba(255, 90, 90, 0.1); }
+
+/* ===== Аккаунт в настройках ===== */
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 14px;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  background: rgba(8, 12, 19, 0.55);
+  border: 1px solid rgba(120, 160, 210, 0.14);
+}
+
+.account-row .profile-avatar.big {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  font-size: 17px;
+  flex: 0 0 auto;
+}
+
+.account-meta { flex: 1; min-width: 0; }
+
+.account-name {
+  color: #f1f6fc;
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-source {
+  color: #6f8096;
+  font-size: 11.5px;
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 980px) {
+  .login-screen { flex-direction: column; justify-content: center; gap: 28px; padding: 56px 20px 20px; overflow-y: auto; }
+  .login-hero { flex: none; max-width: 100%; gap: 18px; padding: 0; }
+  .login-hero h1 { font-size: 34px; }
+  .login-features, .login-hero-foot, .login-hero-glow { display: none; }
+  .login-panel { flex: none; width: 100%; }
+  .login-screen .login-card { width: 100%; }
+}
+
+/* KRAFT — латинский акцент в названии */
+.login-brand b {
+  font-weight: 800;
+  background: linear-gradient(135deg, #62b6ff, #5865f2);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ===== ЭМБЛЕМА ЛАУНЧЕРА ===== */
+.brand-logo.has-emblem,
+.profile-avatar.has-emblem,
+.login-logo-icon.has-emblem {
+  background-image: var(--emblem);
+  background-size: 118%;
+  background-position: center;
+  color: transparent;
+}
+
+/* ===== KRAFT: АКЦЕНТ В ТОПБАРЕ ===== */
+.brand-name b,
+.login-brand b,
+.titlebar-brand b {
+  font-weight: 800;
+  background: linear-gradient(135deg, #62b6ff, #5865f2);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ===== СТРАНИЦА ВОЗВРАТА ПОСЛЕ ВХОДА ===== */
+body.oauth-page {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(700px 480px at 50% 0%, rgba(37, 133, 255, 0.16), transparent 65%), #080b10;
+  color: #eaf2ff;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.oauth-done {
+  width: min(380px, calc(100vw - 32px));
+  padding: 34px 30px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  border-radius: 20px;
+  border: 1px solid #263449;
+  background: rgba(15, 22, 33, 0.86);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+}
+
+.oauth-done-mark {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ffb84d, #ff7a45);
+  box-shadow: 0 0 22px rgba(255, 140, 60, 0.35);
+}
+
+.oauth-done.ok .oauth-done-mark {
+  background: linear-gradient(135deg, #45d59a, #25a36b);
+  box-shadow: 0 0 22px rgba(69, 213, 154, 0.35);
+}
+
+.oauth-done h1 {
+  margin: 6px 0 0;
+  font-size: 21px;
+  color: #fff;
+}
+
+.oauth-done p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #9fb0c5;
+  overflow-wrap: anywhere;
+}
+
+.oauth-done-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 11px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: #fff;
+  background: linear-gradient(135deg, #2585ff, #5865f2);
+  box-shadow: 0 8px 22px rgba(37, 133, 255, 0.35);
+}
+
+.oauth-done-btn:hover { filter: brightness(1.08); }
+
+/* Модалки показываются через hidden; переходы — классом visible. */
+.modal { display: flex; }
+.modal[hidden] { display: none; }
+.modal:not(.visible) { animation: none; }
+
+/* Фон выбранного режима — мягкий градиент акцента. */
+.hero-topic-fill {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background: linear-gradient(135deg, #0f2a45 0%, #2a7ab0 100%);
+  transition: background 0.35s ease;
+}
+
+/* Layered UI: later rules must not make any screen or overlay cover the
+   titlebar or the active card's controls. */
+.titlebar, .titlebar * { pointer-events: auto; }
+.login-screen { position: fixed; inset: 0; z-index: 10; }
+.login-panel { position: relative; z-index: 2; }
+.login-card { position: relative; z-index: 1; }
+.login-hero { position: relative; z-index: 0; pointer-events: none; }
+.login-hero * { pointer-events: none; }
+#app { position: relative; z-index: 5; }
+.modal { z-index: 900 !important; }
+.modal[hidden] { display: none !important; }
+.profile-menu { z-index: 500 !important; }
+
+/* Login note above the Discord button. */
+.auth-note { margin: 14px 0 16px; font-size: 13px; line-height: 1.5; color: rgba(233, 238, 245, .6); }
+
+/* ===== Точечная пиксель-коррекция существующего интерфейса ===== */
+
+body,
+button,
+input {
+  image-rendering: pixelated;
+}
+
+button,
+.profile-display,
+.mode-card,
+.hero,
+.settings-window,
+.login-card,
+.play-panel,
+.version-box,
+.account-row,
+.titlebar {
+  border-radius: 5px !important;
+}
+
+.brand-logo,
+.profile-avatar,
+.login-logo-icon,
+.close-button,
+.password-eye,
+.nav-button,
+.auth-tab,
+.ghost-button,
+.menu-item,
+.save-button,
+.play-button,
+.discord-big,
+.oauth-done-btn,
+.titlebar-btn,
+.tl,
+.remember-box {
+  border-radius: 3px !important;
+}
+
+.brand-logo,
+.login-logo-icon,
+.profile-avatar {
+  border: 2px solid rgba(163, 207, 255, 0.38);
+  box-shadow:
+    inset -3px -3px 0 rgba(0, 25, 68, 0.38),
+    inset 3px 3px 0 rgba(255, 255, 255, 0.12);
+}
+
+.topbar,
+.bottom-area,
+.login-card,
+.settings-window,
+.play-panel,
+.profile-display,
+.mode-card,
+.hero,
+.profile-menu {
+  box-shadow:
+    0 5px 0 rgba(3, 7, 12, 0.55),
+    0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.nav-button,
+.auth-tab,
+.ghost-button,
+.menu-item,
+.close-button,
+.save-button,
+.play-button,
+.discord-big,
+.oauth-done-btn,
+.password-eye,
+.remember {
+  letter-spacing: 0.55px;
+  transition:
+    transform 0.08s steps(2, end),
+    filter 0.08s steps(2, end),
+    box-shadow 0.08s steps(2, end),
+    border-color 0.12s linear;
+}
+
+.nav-button,
+.auth-tab,
+.ghost-button,
+.menu-item,
+.close-button,
+.save-button,
+.play-button,
+.discord-big,
+.oauth-done-btn {
+  border: 2px solid rgba(150, 194, 238, 0.16) !important;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.09),
+    inset -3px -3px 0 rgba(0, 22, 57, 0.26),
+    0 3px 0 rgba(3, 8, 16, 0.75);
+}
+
+.nav-button:hover,
+.auth-tab:hover,
+.ghost-button:hover,
+.menu-item:hover,
+.close-button:hover,
+.save-button:hover,
+.play-button:hover,
+.discord-big:hover,
+.oauth-done-btn:hover {
+  border-color: rgba(137, 198, 255, 0.55) !important;
+  filter: brightness(1.08);
+}
+
+.nav-button:active,
+.auth-tab:active,
+.ghost-button:active,
+.menu-item:active,
+.close-button:active,
+.save-button:active,
+.play-button:active,
+.discord-big:active,
+.oauth-done-btn:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.06),
+    inset -2px -2px 0 rgba(0, 22, 57, 0.22) !important;
+}
+
+.mode-card {
+  border: 2px solid #26364a !important;
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.025),
+    0 4px 0 rgba(3, 7, 12, 0.72);
+}
+
+.mode-card:hover {
+  transform: translateY(-2px);
+  border-color: #5788bd !important;
+}
+
+.mode-card.selected {
+  border-color: #2585ff !important;
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.08),
+    4px 4px 0 rgba(28, 98, 176, 0.42),
+    0 0 0 1px rgba(37, 133, 255, 0.18);
+}
+
+.mode-card.selected::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18px;
+  bottom: 18px;
+  width: 5px;
+  background: #2585ff;
+  box-shadow: 3px 0 0 rgba(121, 194, 255, 0.28);
+}
+
+.play-button {
+  min-height: 48px;
+  text-shadow: 2px 2px 0 rgba(0, 48, 112, 0.55);
+}
+
+.progress-track {
+  border-radius: 2px !important;
+  border: 2px solid #26364a;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #111925 0,
+      #111925 8px,
+      #172233 8px,
+      #172233 10px
+    );
+}
+
+.progress-fill {
+  border-radius: 0 !important;
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 255, 255, 0.16),
+    3px 0 0 rgba(124, 199, 255, 0.32);
+}
+
+.login-card input {
+  border-width: 2px !important;
+  border-radius: 4px !important;
+  box-shadow:
+    inset 3px 3px 0 rgba(0, 0, 0, 0.16),
+    0 3px 0 rgba(2, 7, 13, 0.55);
+}
+
+.login-card input:focus {
+  border-color: #66b2ff !important;
+  box-shadow:
+    inset 3px 3px 0 rgba(0, 0, 0, 0.12),
+    0 0 0 2px rgba(47, 143, 255, 0.16),
+    0 3px 0 rgba(2, 7, 13, 0.55) !important;
+}
+
+#togglePassword.password-eye,
+.password-eye {
+  width: 38px !important;
+  height: 38px !important;
+  right: 7px !important;
+  border: 2px solid #345778 !important;
+  background:
+    linear-gradient(135deg, rgba(97, 166, 230, 0.14), rgba(15, 31, 52, 0.42)) !important;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.08),
+    3px 3px 0 rgba(3, 8, 15, 0.75);
+  color: #99cdfb !important;
+}
+
+#togglePassword.password-eye:hover,
+.password-eye:hover {
+  border-color: #67b1ef !important;
+  background:
+    linear-gradient(135deg, rgba(118, 188, 250, 0.24), rgba(22, 49, 82, 0.55)) !important;
+}
+
+#togglePassword.password-eye:active,
+.password-eye:active {
+  transform: translateY(calc(-50% + 2px)) !important;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.06),
+    1px 1px 0 rgba(3, 8, 15, 0.75) !important;
+}
+
+#togglePassword.password-eye svg,
+.password-eye svg {
+  shape-rendering: crispEdges;
+  filter: drop-shadow(1px 1px 0 rgba(4, 24, 44, 0.85));
+}
+
+/* Фирменная эмблема в местах с буквенной заглушкой */
+.brand-logo,
+.profile-avatar,
+.login-logo-icon,
+.account-row .profile-avatar {
+  overflow: hidden;
+}
+
+.brand-logo img,
+.profile-avatar img,
+.login-logo-icon img,
+.account-row .profile-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  image-rendering: -webkit-optimize-contrast;
+  filter: saturate(1.05) contrast(1.04);
+}
+
+.login-logo-icon img {
+  padding: 3px;
+}
+
+.brand-logo,
+.profile-avatar,
+.login-logo-icon,
+.account-row .profile-avatar {
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.discord-app-icon {
+  position: absolute;
+  right: 12px;
+  width: 29px;
+  height: 29px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 3px;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.1),
+    2px 2px 0 rgba(29, 38, 110, 0.55);
+  background: #6d91df;
+}
+
+.login-screen .discord-big {
+  position: relative;
+  padding-right: 52px;
+}
+
+/* Системные кнопки выбираются сборкой, а не User-Agent вебвью. */
+body.win .titlebar-mac,
+body.linux .titlebar-mac,
+body.linux .titlebar-buttons {
+  display: none !important;
+}
+
+body.win .titlebar-buttons {
+  display: flex !important;
+}
+
+body.mac .titlebar-mac {
+  display: flex !important;
+}
+
+body.mac .titlebar-buttons {
+  display: none !important;
+}
+
+/* Единый Discord/Supabase вход */
+.auth-provider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  min-height: 58px;
+  padding: 10px 12px;
+  border: 1px solid rgba(112, 158, 212, 0.22);
+  border-radius: 4px;
+  background:
+    linear-gradient(135deg, rgba(88, 101, 242, 0.14), rgba(18, 29, 48, 0.72));
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.04),
+    0 3px 0 rgba(3, 8, 15, 0.5);
+}
+
+.auth-provider-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border: 2px solid #b8cdf5;
+  border-radius: 2px;
+  background: #5865f2;
+  box-shadow: 0 0 12px rgba(88, 101, 242, 0.55);
+}
+
+.auth-provider div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.auth-provider strong {
+  font-size: 13px;
+  color: #f2f6ff;
+}
+
+.auth-provider div span {
+  font-size: 11px;
+  color: #93a6c0;
+}
+
+.auth-note {
+  margin: 8px 0 14px !important;
+  text-align: center;
+}
+
+/* Фиксированная конфигурация сервера */
+.fixed-config {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fixed-config-item {
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid rgba(108, 164, 223, 0.24);
+  border-radius: 4px;
+  background:
+    linear-gradient(135deg, rgba(55, 126, 195, 0.12), rgba(10, 17, 28, 0.72));
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.035),
+    0 3px 0 rgba(3, 8, 15, 0.55);
+}
+
+.fixed-config-label {
+  font-size: 10px;
+  color: #8092a8;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.fixed-config-item strong {
+  font-size: 15px;
+  color: #edf6ff;
+}
+
+.settings-window {
+  border-radius: 7px !important;
+  border: 2px solid rgba(107, 163, 218, 0.22);
+  box-shadow:
+    0 8px 0 rgba(3, 7, 12, 0.72),
+    0 24px 70px rgba(0, 0, 0, 0.62),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+.settings-header {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(123, 167, 216, 0.12);
+}
+
+.settings-section {
+  margin-bottom: 18px;
+  padding: 12px;
+  border: 1px solid rgba(123, 167, 216, 0.12);
+  border-radius: 5px;
+  background: rgba(13, 20, 31, 0.48);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.018);
+}
+
+.account-row,
+.ram-row,
+.lang-options,
+.field-grid,
+.fixed-config {
+  border-radius: 4px;
+}
+
+.account-row {
+  border: 1px solid rgba(123, 167, 216, 0.12);
+  background: rgba(8, 13, 21, 0.48);
+}
+
+#nicknameInput,
+#ramSlider,
+.save-button,
+.close-button,
+.ghost-button,
+.lang-option {
+  border-radius: 4px !important;
+}
+
+/* Призентабельное окно модов */
+.mods-window {
+  width: 980px;
+  height: min(86vh, 760px);
+  border-radius: 6px !important;
+  border: 2px solid rgba(107, 163, 218, 0.24);
+  box-shadow:
+    0 8px 0 rgba(3, 7, 12, 0.72),
+    0 24px 70px rgba(0, 0, 0, 0.62),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.035) !important;
+}
+
+.mods-body {
+  grid-template-columns: 1fr;
+}
+
+.mods-panel {
+  border: 1px solid rgba(112, 164, 218, 0.16);
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(17, 25, 38, 0.96), rgba(9, 14, 22, 0.96));
+}
+
+.mods-dropzone {
+  min-height: 150px;
+  border: 2px dashed rgba(112, 170, 225, 0.34);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(80, 145, 210, 0.025) 0,
+      rgba(80, 145, 210, 0.025) 8px,
+      rgba(255, 255, 255, 0.015) 8px,
+      rgba(255, 255, 255, 0.015) 16px
+    );
+}
+
+.dz-icon {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #73abe8;
+  border-radius: 4px;
+  color: transparent;
+  background: rgba(55, 120, 190, 0.12);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.07),
+    3px 3px 0 rgba(3, 8, 15, 0.58);
+}
+
+.dz-icon::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 7px;
+  width: 4px;
+  height: 14px;
+  background: #73abe8;
+  box-shadow: 1px 0 0 #2b65a4;
+}
+
+.dz-icon::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  bottom: 7px;
+  width: 10px;
+  height: 10px;
+  border-right: 4px solid #73abe8;
+  border-bottom: 4px solid #73abe8;
+  transform: rotate(45deg);
+}
+
+.mods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+}
+
+.mod-card {
+  min-width: 0;
+  border: 1px solid rgba(105, 155, 208, 0.18);
+  border-radius: 4px;
+  background: rgba(13, 20, 31, 0.82);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.025);
+}
+
+/* Wide, no-scroll settings layout */
+.settings-window {
+  width: 820px !important;
+  max-width: calc(100vw - 40px) !important;
+  height: 610px;
+  max-height: calc(100vh - 50px) !important;
+  overflow: hidden !important;
+  padding: 22px !important;
+  position: relative;
+}
+
+.settings-window .settings-header {
+  height: 54px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+}
+
+.settings-shell {
+  height: calc(100% - 68px);
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.settings-window > .save-button {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  width: 210px;
+  height: 44px;
+  margin: 0;
+  z-index: 3;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid rgba(123, 167, 216, 0.12);
+  border-radius: 5px;
+  background: rgba(8, 13, 21, 0.58);
+}
+
+.settings-nav-button {
+  width: 100%;
+  height: 42px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #92a2b7;
+  text-align: left;
+  padding: 0 12px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.settings-nav-button.active {
+  border-color: rgba(77, 155, 238, 0.38);
+  background: rgba(37, 133, 255, 0.14);
+  color: #eff7ff;
+  box-shadow: inset 3px 0 0 #2585ff;
+}
+
+.settings-pages {
+  min-width: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.settings-page {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  min-height: 0;
+}
+
+.settings-page.active {
+  display: grid;
+}
+
+.settings-page .settings-section {
+  height: fit-content;
+  min-height: 190px;
+  margin: 0;
+  overflow: hidden;
+}
+
+.settings-page[data-settings-panel="account"] .account-section,
+.settings-page[data-settings-panel="account"] .memory-section,
+.settings-page[data-settings-panel="game"] .settings-section,
+.settings-page[data-settings-panel="display"] .settings-section {
+  min-height: 230px;
+}
+
+.resolution-custom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.resolution-custom label {
+  grid-row: 1;
+  margin: 0;
+  color: #8497ae;
+  font-size: 11px;
+}
+
+.resolution-custom input {
+  width: 100%;
+  height: 40px;
+  grid-row: 2;
+  border: 1px solid #2a3646;
+  border-radius: 4px;
+  background: #060910;
+  color: #edf5ff;
+  padding: 0 10px;
+}
+
+.fullscreen-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  cursor: pointer;
+}
+
+.fullscreen-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: #2585ff;
+}
+
+@media (max-width: 900px) {
+  .settings-window {
+    width: calc(100vw - 24px) !important;
+  }
+  .settings-shell {
+    grid-template-columns: 124px minmax(0, 1fr);
+  }
+}
