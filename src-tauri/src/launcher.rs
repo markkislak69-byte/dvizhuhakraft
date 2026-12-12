@@ -446,10 +446,7 @@ pub fn choose_skin(app: AppHandle) -> Res<serde_json::Value> {
     let Some(source) = rx.recv_timeout(std::time::Duration::from_secs(30)).ok().flatten() else {
         return Ok(json!({ "cancelled": true }));
     };
-    let (w, h) = png_size(&source).ok_or("Файл не является PNG-изображением")?;
-    if (w, h) != (64, 64) && (w, h) != (64, 32) {
-        return Err("Скин должен быть PNG 64×32 или 64×64".into());
-    }
+    let _ = png_size(&source).ok_or("Файл не является PNG-изображением")?;
     let root = crate::paths::root()?;
     let dir = root.join("skins");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
