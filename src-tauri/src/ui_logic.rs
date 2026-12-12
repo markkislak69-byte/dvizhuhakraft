@@ -297,18 +297,6 @@ pub async fn ui_event(app: AppHandle, event: EventArgs) {
                 }
             }
         }
-        "skinModelChoice" => {
-            let model = ui::str_of(a, "model");
-            let model = if model == "slim" { "slim" } else { "classic" };
-            script(
-                &app,
-                &format!(
-                    "var hm=document.getElementById('skinModel'); if(hm)hm.value={model}; \
-                     document.querySelectorAll('.choice-button').forEach(function(b){{ b.classList.toggle('active',b.getAttribute('data-model')=== {model}); }});",
-                    model=s(model),
-                ),
-            );
-        }
         "drop-enter" => {
             if with(|u| u.mods_open) {
                 script(&app, "var d = document.querySelector('.mods-dropzone'); if (d) d.classList.add('active');");
