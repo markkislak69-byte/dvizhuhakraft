@@ -251,8 +251,42 @@ async fn compile_forge_mods(
     root: &Path,
     proc_log: &(dyn Fn(String) + Sync),
 ) -> Result<(), String> {
-    let _ = (java, installer);
-    proc_log("Проверка патча Forge временно недоступна".to_string());
-    let _ = root;
-    Err("Сборка клиента Forge временно недоступна в этой dev-сборке".into())
+    let _ = java;
+    proc_log("Проверяю установленный профиль Forge…".to_string());
+
+    let mut profile_found = None;
+    if let Ok(entries) = std::fs::read_dir(root.join("versions")) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !name.contains("-forge-") {
+                continue;
+            }
+            let json_path = crate::version::json_path(root, &name);
+            if let Some(v) = crate::util::read_json(&json_path) {
+                if v.get("mainClass").and_then(|x| x.as_str())
+                    == Some("cpw.mods.bootstraplauncher.BootstrapLauncher")
+                {
+                    profile_found = Some(name);
+                    break;
+                }
+            }
+        }
+    }
+
+    let profile = profile_found.ok_or_else(|| {
+        format!(
+            "Forge установщик завершился, но профиль не найден рядом с {}",
+            installer.display()
+        )
+    })?;
+
+    if std::fs::read_dir(root.join("libraries").join("net/minecraftforge/forge"))
+        .map(|mut entries| entries.by_ref().any(|entry| entry.is_ok()))
+        .unwrap_or(false)
+    {
+        proc_log(format!("Forge профиль готов: {profile}"));
+        return Ok(());
+    }
+
+    Err("Forge установлен не полностью: папка библиотеки Forge не найдена".into())
 }

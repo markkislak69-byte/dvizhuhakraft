@@ -68,7 +68,13 @@ fn rosetta_ok() -> bool {
 
 /// Download an Eclipse Temurin runtime from Adoptium (fallback when Mojang has none).
 async fn adoptium(root: &Path, major: u32, mut on: impl FnMut(crate::util::Progress)) -> Res<(PathBuf, String)> {
-    let arch = if cfg!(target_os = "macos") && cfg!(target_arch = "aarch64") { "x64" } else { "aarch64" };
+    let arch = if cfg!(target_arch = "aarch64") && !cfg!(target_os = "windows") {
+        "x64"
+    } else if cfg!(target_os = "windows") {
+        "x64"
+    } else {
+        "aarch64"
+    };
     let os = if cfg!(target_os = "windows") { "windows" } else { "mac" };
     let image = if cfg!(target_os = "macos") { "jdk" } else { "jre" };
     let url = format!(

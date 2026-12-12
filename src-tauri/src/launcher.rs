@@ -184,12 +184,26 @@ pub fn loader_installed(version: String, loader: String) -> Res<Option<String>> 
         let ok = match kind.as_str() {
             // Fabric/Quilt ids look like `fabric-loader-0.15.11-1.20.1`
             "fabric" | "quilt" => name.starts_with(&format!("{kind}-loader-")) && name.ends_with(&format!("-{version}")),
-            "forge" => name.starts_with(&format!("{version}-forge-")) || name.starts_with(&format!("forge-{version}-")),
+            "forge" => name == version || name.starts_with(&format!("{version}-forge-")) || name.starts_with(&format!("forge-{version}-")),
             "neoforge" => name.starts_with("neoforge-"),
             _ => false,
         };
-        if ok && crate::version::json_path(&root, &name).exists() {
-            return Ok(Some(name));
+        if ok {
+            let json_path = crate::version::json_path(&root, &name);
+            if json_path.exists() {
+                if let Some(v) = crate::util::read_json(&json_path) {
+                    let main_class = v.get("mainClass").and_then(|x| x.as_str()).unwrap_or("");
+                    if kind.as_str() == "forge"
+                        && (main_class == "cpw.mods.bootstraplauncher.BootstrapLauncher"
+                            || v.get("inheritsFrom").and_then(|x| x.as_str()) == Some(version.as_str()))
+                    {
+                        return Ok(Some(name));
+                    }
+                    if kind.as_str() != "forge" {
+                        return Ok(Some(name));
+                    }
+                }
+            }
         }
     }
     let _ = vdir;
