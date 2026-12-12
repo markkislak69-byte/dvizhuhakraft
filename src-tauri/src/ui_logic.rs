@@ -1112,6 +1112,11 @@ fn paint_mods(app: &AppHandle) {
 }
 
 fn open_mods(app: &AppHandle) {
+    // Публичная (релизная) сборка: управление модами закрыто — грузятся только
+    // уже установленные моды. Панель модов доступна лишь в dev-версии (админ).
+    if !cfg!(debug_assertions) {
+        return;
+    }
     with(|u| u.mods_open = true);
     script(
         app,
