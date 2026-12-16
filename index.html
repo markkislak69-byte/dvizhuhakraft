@@ -251,5 +251,72 @@
       Developed by Tr1s · <a href="https://discord.gg/2SV83EtTSK" target="_blank" rel="noopener">Discord Paradox</a> · <a href="https://github.com/markkislak69-byte/dvizhuhakraft/releases" target="_blank" rel="noopener">Все релизы</a>
     </footer>
   </div>
+
+  <div id="authModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(4,7,15,0.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">
+    <div style="max-width:420px;width:100%;background:#0f1628;border:1px solid rgba(148,163,214,0.25);border-radius:20px;padding:28px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,0.6);">
+      <img src="paradox-icon.png" width="52" height="52" style="border-radius:14px;margin-bottom:12px;" alt="Paradox">
+      <h2 id="authTitle" style="margin:0 0 8px;font-size:21px;">Сброс пароля</h2>
+      <p id="authDesc" style="margin:0 0 18px;font-size:14px;color:#94a3b8;line-height:1.5;"></p>
+      <div id="resetForm" style="display:none;flex-direction:column;gap:10px;">
+        <input id="newPass" type="password" placeholder="Новый пароль (от 6 символов)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(148,163,214,0.25);background:#070a13;color:#fff;font-size:14px;outline:none;">
+        <button id="savePassBtn" type="button" style="padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,#38bdf8,#3b82f6,#a855f7);color:#fff;font-weight:800;font-size:14px;cursor:pointer;">СОХРАНИТЬ ПАРОЛЬ</button>
+      </div>
+      <div id="authStatus" style="margin-top:12px;font-size:13px;color:#7dd3fc;"></div>
+      <button id="closeAuthBtn" type="button" style="margin-top:16px;padding:9px 18px;border-radius:10px;border:1px solid rgba(148,163,214,0.25);background:transparent;color:#cbd5e1;cursor:pointer;font-size:13px;">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+      const type = hash.get("type");
+      const token = hash.get("access_token");
+      if (!type && !token) return;
+      const modal = document.getElementById("authModal");
+      const title = document.getElementById("authTitle");
+      const desc = document.getElementById("authDesc");
+      const form = document.getElementById("resetForm");
+      const st = document.getElementById("authStatus");
+      modal.style.display = "flex";
+      document.getElementById("closeAuthBtn").onclick = () => { modal.style.display = "none"; history.replaceState(null, "", location.pathname); };
+
+      if (type === "recovery" && token) {
+        title.textContent = "Новый пароль";
+        desc.textContent = "Введи новый пароль для своего аккаунта Paradox Launcher.";
+        form.style.display = "flex";
+        document.getElementById("savePassBtn").onclick = async () => {
+          const pw = document.getElementById("newPass").value;
+          if (!pw || pw.length < 6) { st.style.color = "#f87171"; st.textContent = "Пароль должен быть не короче 6 символов."; return; }
+          st.style.color = "#7dd3fc"; st.textContent = "Сохраняю…";
+          try {
+            const r = await fetch("https://rqyhpnzmzwbwqosarskl.supabase.co/auth/v1/user", {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": "sb_publishable_bXEaQnYmThftpdSbdVs_MA_m7mNPh_u",
+                "Authorization": "Bearer " + token
+              },
+              body: JSON.stringify({ password: pw })
+            });
+            if (r.ok) {
+              form.style.display = "none";
+              st.style.color = "#4ade80";
+              st.textContent = "Пароль успешно изменён! Теперь можешь войти в Paradox Launcher.";
+            } else {
+              const d = await r.json().catch(() => ({}));
+              st.style.color = "#f87171";
+              st.textContent = d.msg || d.error_description || "Не удалось обновить пароль.";
+            }
+          } catch (e) {
+            st.style.color = "#f87171";
+            st.textContent = "Ошибка сети: " + e;
+          }
+        };
+      } else {
+        title.textContent = "Почта подтверждена!";
+        desc.textContent = "Твой аккаунт Paradox Launcher активирован. Можешь закрыть эту вкладку и войти в лаунчер.";
+      }
+    })();
+  </script>
 </body>
 </html>
