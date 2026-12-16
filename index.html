@@ -473,6 +473,51 @@
           </div>
           <div id="ownerUsersList" style="display:grid;gap:8px;"></div>
         </div>
+
+        <div id="botControlBlock" style="margin-top:20px;padding-top:18px;border-top:1px solid rgba(192,132,252,0.28);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <h4 style="margin:0;font-size:15px;color:#7dd3fc;">🤖 Настройка Discord-бота Paradox</h4>
+            <button type="button" class="btn-sm" id="botReloadCfgBtn">↻ Загрузить</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+            <div>
+              <label class="cab-label">ID сервера (Guild ID)</label>
+              <input class="field" id="botGuildId" placeholder="Например: 123456789012345678">
+            </div>
+            <div>
+              <label class="cab-label">ID канала новостей (для сайта)</label>
+              <input class="field" id="botNewsChannel" placeholder="ID текстового канала">
+            </div>
+            <div>
+              <label class="cab-label">ID канала приветствий</label>
+              <input class="field" id="botWelcomeChannel" placeholder="Оставь пустым, чтобы выкл">
+            </div>
+            <div>
+              <label class="cab-label">ID автороли новым участникам</label>
+              <input class="field" id="botAutoRole" placeholder="ID роли при входе">
+            </div>
+            <div>
+              <label class="cab-label">ID категории тикетов</label>
+              <input class="field" id="botTicketCat" placeholder="ID категории">
+            </div>
+            <div>
+              <label class="cab-label">ID роли поддержки тикетов</label>
+              <input class="field" id="botTicketRole" placeholder="ID роли саппорта">
+            </div>
+          </div>
+          <label class="cab-label">Текст приветствия (можно использовать {user})</label>
+          <input class="field" id="botWelcomeText" placeholder="Добро пожаловать на Paradox, {user}!">
+          <div style="display:flex;flex-wrap:wrap;gap:14px;margin:6px 0 12px;font-size:13px;color:#cbd5e1;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="botModLinks"> Анти-ссылки</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="botModSpam"> Анти-спам</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="botModCaps"> Анти-капс</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="botTicketsOn" checked> Тикеты включены</label>
+          </div>
+          <div class="cab-actions">
+            <button type="button" class="btn-sm primary" id="botSaveCfgBtn">Сохранить настройки бота</button>
+          </div>
+          <div id="botCfgStatus" class="status-msg"></div>
+        </div>
       </div>
     </section>
 
@@ -680,7 +725,74 @@
         } catch (_) {}
         renderHeader();
         if (isOwnerUser(u)) loadAllUsers();
+        if (isAdminUser(u)) loadBotConfig();
       }
+
+      async function loadBotConfig() {
+        if (!session || !isAdminUser(session.user)) return;
+        const st = document.getElementById("botCfgStatus");
+        try {
+          const r = await fetch(SB_URL + "/rest/v1/bot_remote_config?id=eq.main&select=config", {
+            headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token }
+          });
+          if (!r.ok) return;
+          const rows = await r.json();
+          const c = (rows && rows[0] && rows[0].config) || {};
+          document.getElementById("botGuildId").value = c.guild_id || "";
+          document.getElementById("botNewsChannel").value = c.news_channel_id || "";
+          document.getElementById("botWelcomeChannel").value = c.welcome_channel || "";
+          document.getElementById("botAutoRole").value = c.auto_role || "";
+          document.getElementById("botTicketCat").value = c.ticket_category || "";
+          document.getElementById("botTicketRole").value = c.ticket_role || "";
+          document.getElementById("botWelcomeText").value = c.welcome_text || "";
+          document.getElementById("botModLinks").checked = !!c.mod_links;
+          document.getElementById("botModSpam").checked = !!c.mod_spam;
+          document.getElementById("botModCaps").checked = !!c.mod_caps;
+          document.getElementById("botTicketsOn").checked = c.tickets_enabled !== false;
+          if (st) { st.className = "status-msg"; st.textContent = ""; }
+        } catch (_) {}
+      }
+
+      document.getElementById("botReloadCfgBtn").onclick = loadBotConfig;
+      document.getElementById("botSaveCfgBtn").onclick = async () => {
+        if (!session || !isAdminUser(session.user)) return;
+        const st = document.getElementById("botCfgStatus");
+        st.className = "status-msg"; st.textContent = "Сохраняю настройки бота…";
+        const config = {
+          guild_id: document.getElementById("botGuildId").value.trim(),
+          news_channel_id: document.getElementById("botNewsChannel").value.trim(),
+          welcome_channel: document.getElementById("botWelcomeChannel").value.trim(),
+          auto_role: document.getElementById("botAutoRole").value.trim(),
+          ticket_category: document.getElementById("botTicketCat").value.trim(),
+          ticket_role: document.getElementById("botTicketRole").value.trim(),
+          welcome_text: document.getElementById("botWelcomeText").value.trim(),
+          mod_links: document.getElementById("botModLinks").checked,
+          mod_spam: document.getElementById("botModSpam").checked,
+          mod_caps: document.getElementById("botModCaps").checked,
+          tickets_enabled: document.getElementById("botTicketsOn").checked,
+        };
+        try {
+          const r = await fetch(SB_URL + "/rest/v1/bot_remote_config", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SB_KEY,
+              Authorization: "Bearer " + session.access_token,
+              Prefer: "resolution=merge-duplicates"
+            },
+            body: JSON.stringify({ id: "main", config, updated_at: new Date().toISOString() })
+          });
+          if (r.ok) {
+            st.className = "status-msg ok";
+            st.textContent = "Настройки бота сохранены в облаке!";
+          } else {
+            st.className = "status-msg err";
+            st.textContent = "Выполни SQL для таблицы bot_remote_config в Supabase.";
+          }
+        } catch (e) {
+          st.className = "status-msg err"; st.textContent = "Ошибка: " + e;
+        }
+      };
 
       async function loadAllUsers() {
         if (!session || !isOwnerUser(session.user)) return;
