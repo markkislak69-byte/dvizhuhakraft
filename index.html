@@ -449,7 +449,7 @@
       <div class="card" style="padding:24px;border-color:rgba(168,85,247,0.45);background:linear-gradient(135deg,rgba(88,28,135,0.22),rgba(13,20,38,0.88));">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
           <h3 style="margin:0;font-size:18px;color:#e9d5ff;">Админ-панель · Все сборки Paradox</h3>
-          <span class="mod-tag" style="border-color:rgba(192,132,252,0.55);color:#e9d5ff;">ADMIN ACCESS</span>
+          <span id="adminRoleBadge" class="mod-tag" style="border-color:rgba(192,132,252,0.55);color:#e9d5ff;">ADMIN ACCESS</span>
         </div>
         <div class="dl-grid">
           <a class="btn btn-primary" style="padding:11px 18px;font-size:13.5px;" href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases/latest/download/Paradox.Launcher.Admin_1.0.1_aarch64.dmg">
@@ -464,6 +464,14 @@
           <a class="btn btn-secondary" style="padding:11px 18px;font-size:13.5px;" href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases" target="_blank" rel="noopener">
             <div>Все релизы GitHub<small>Архив и манифесты</small></div>
           </a>
+        </div>
+
+        <div id="ownerUsersBlock" style="display:none;margin-top:20px;padding-top:18px;border-top:1px solid rgba(192,132,252,0.28);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+            <h4 style="margin:0;font-size:15px;color:#fde047;">👑 ГЛ. АДМИН · Управление аккаунтами</h4>
+            <button type="button" class="btn-sm" id="refreshUsersBtn">↻ Обновить список</button>
+          </div>
+          <div id="ownerUsersList" style="display:grid;gap:8px;"></div>
         </div>
       </div>
     </section>
@@ -601,8 +609,9 @@
       function saveSession(s) {
         session = s;
         if (s) localStorage.setItem(STORE_KEY, JSON.stringify(s));
-        else localStorage.removeItem(STORE_KEY);
+        else { localStorage.removeItem(STORE_KEY); myDbRole = "user"; }
         renderHeader();
+        if (s && s.user) syncOwnProfile();
       }
 
       function userNick(u) {
@@ -623,17 +632,125 @@
         img.src = dataUrl;
       }
 
+      let myDbRole = "user";
+
+      function isOwnerUser(u) {
+        if (!u) return false;
+        return String(u.email || "").toLowerCase() === "markkislak69@gmail.com";
+      }
+
       function isAdminUser(u) {
         if (!u) return false;
-        const email = String(u.email || "").toLowerCase();
+        if (isOwnerUser(u)) return true;
+        if (myDbRole === "admin" || myDbRole === "owner") return true;
         const role = String((u.app_metadata && u.app_metadata.role) || (u.user_metadata && u.user_metadata.role) || "").toLowerCase();
-        return email === "markkislak69@gmail.com" || role === "admin" || role === "owner";
+        return role === "admin" || role === "owner";
       }
+
+      async function syncOwnProfile() {
+        if (!session || !session.user) return;
+        const u = session.user;
+        try {
+          // Читаем текущую роль из таблицы profiles
+          const gr = await fetch(SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(u.id) + "&select=role", {
+            headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token }
+          });
+          if (gr.ok) {
+            const rows = await gr.json();
+            if (rows && rows[0] && rows[0].role) myDbRole = rows[0].role;
+          }
+          // Сохраняем/обновляем профиль вошедшего игрока (без изменения role)
+          const row = {
+            id: u.id,
+            email: u.email || "",
+            nick: userNick(u),
+            avatar_url: userAvatar(u),
+            last_seen: new Date().toISOString()
+          };
+          await fetch(SB_URL + "/rest/v1/profiles", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SB_KEY,
+              Authorization: "Bearer " + session.access_token,
+              Prefer: "resolution=merge-duplicates"
+            },
+            body: JSON.stringify(row)
+          });
+        } catch (_) {}
+        renderHeader();
+        if (isOwnerUser(u)) loadAllUsers();
+      }
+
+      async function loadAllUsers() {
+        if (!session || !isOwnerUser(session.user)) return;
+        const list = document.getElementById("ownerUsersList");
+        if (!list) return;
+        list.innerHTML = '<div style="font-size:13px;color:#94a3b8;">Загружаю список аккаунтов…</div>';
+        try {
+          const r = await fetch(SB_URL + "/rest/v1/profiles?select=*&order=last_seen.desc&limit=50", {
+            headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token }
+          });
+          if (!r.ok) {
+            list.innerHTML = '<div style="font-size:13px;color:#fca5a5;">Выполни SQL-скрипт создания таблицы <code>profiles</code> в Supabase, чтобы видеть вошедших игроков.</div>';
+            return;
+          }
+          const users = await r.json();
+          if (!users.length) {
+            list.innerHTML = '<div style="font-size:13px;color:#94a3b8;">Пока никто не заходил.</div>';
+            return;
+          }
+          list.innerHTML = "";
+          users.forEach(p => {
+            const isMe = p.email && p.email.toLowerCase() === "markkislak69@gmail.com";
+            const isAdm = isMe || p.role === "admin" || p.role === "owner";
+            const el = document.createElement("div");
+            el.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(7,10,19,0.72);border:1px solid rgba(148,163,214,0.18);flex-wrap:wrap;";
+            const badge = isMe
+              ? '<span style="color:#fde047;font-weight:800;font-size:11px;">👑 ГЛ. АДМИН</span>'
+              : (isAdm ? '<span style="color:#c084fc;font-weight:800;font-size:11px;">ADMIN</span>' : '<span style="color:#64748b;font-size:11px;">Игрок</span>');
+            el.innerHTML =
+              '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+              '<img src="' + (p.avatar_url || "paradox-icon.png") + '" width="32" height="32" style="border-radius:8px;object-fit:cover;">' +
+              '<div><div style="font-size:13.5px;font-weight:700;color:#fff;">' + String(p.nick || "Игрок").replace(/</g, "&lt;") + ' ' + badge + '</div>' +
+              '<div style="font-size:11.5px;color:#94a3b8;">' + String(p.email || "—").replace(/</g, "&lt;") + '</div></div></div>' +
+              (isMe ? '' : '<button type="button" class="btn-sm ' + (isAdm ? 'danger' : 'primary') + '">' + (isAdm ? 'Снять админку' : 'Выдать админку') + '</button>');
+            const btn = el.querySelector("button");
+            if (btn) {
+              btn.onclick = async () => {
+                btn.disabled = true;
+                const nextRole = isAdm ? "user" : "admin";
+                await fetch(SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(p.id), {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token },
+                  body: JSON.stringify({ role: nextRole })
+                });
+                loadAllUsers();
+              };
+            }
+            list.appendChild(el);
+          });
+        } catch (e) {
+          list.innerHTML = '<div style="font-size:13px;color:#fca5a5;">Ошибка загрузки: ' + e + '</div>';
+        }
+      }
+
+      document.getElementById("refreshUsersBtn").onclick = loadAllUsers;
 
       function renderHeader() {
         const btn = document.getElementById("headerAccountBtn");
         const admSec = document.getElementById("adminPanelSection");
-        if (admSec) admSec.style.display = (session && isAdminUser(session.user)) ? "block" : "none";
+        const ownerBlk = document.getElementById("ownerUsersBlock");
+        const badge = document.getElementById("adminRoleBadge");
+        const owner = !!(session && isOwnerUser(session.user));
+        const adm = !!(session && isAdminUser(session.user));
+        if (admSec) admSec.style.display = adm ? "block" : "none";
+        if (ownerBlk) ownerBlk.style.display = owner ? "block" : "none";
+        if (badge) {
+          badge.textContent = owner ? "👑 ГЛ. АДМИН" : "ADMIN ACCESS";
+          badge.style.color = owner ? "#fde047" : "#e9d5ff";
+          badge.style.borderColor = owner ? "rgba(253,224,71,0.55)" : "rgba(192,132,252,0.55)";
+        }
         if (session && session.user) {
           const nick = userNick(session.user);
           const ava = userAvatar(session.user);
