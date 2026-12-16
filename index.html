@@ -652,7 +652,7 @@
         const u = session.user;
         try {
           // Читаем текущую роль из таблицы profiles
-          const gr = await fetch(SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(u.id) + "&select=role", {
+          const gr = await fetch(SB_URL + "/rest/v1/site_profiles?id=eq." + encodeURIComponent(u.id) + "&select=role", {
             headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token }
           });
           if (gr.ok) {
@@ -667,7 +667,7 @@
             avatar_url: userAvatar(u),
             last_seen: new Date().toISOString()
           };
-          await fetch(SB_URL + "/rest/v1/profiles", {
+          await fetch(SB_URL + "/rest/v1/site_profiles", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -688,7 +688,7 @@
         if (!list) return;
         list.innerHTML = '<div style="font-size:13px;color:#94a3b8;">Загружаю список аккаунтов…</div>';
         try {
-          const r = await fetch(SB_URL + "/rest/v1/profiles?select=*&order=last_seen.desc&limit=50", {
+          const r = await fetch(SB_URL + "/rest/v1/site_profiles?select=*&order=last_seen.desc&limit=50", {
             headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token }
           });
           if (!r.ok) {
@@ -720,7 +720,7 @@
               btn.onclick = async () => {
                 btn.disabled = true;
                 const nextRole = isAdm ? "user" : "admin";
-                await fetch(SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(p.id), {
+                await fetch(SB_URL + "/rest/v1/site_profiles?id=eq." + encodeURIComponent(p.id), {
                   method: "PATCH",
                   headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token },
                   body: JSON.stringify({ role: nextRole })
