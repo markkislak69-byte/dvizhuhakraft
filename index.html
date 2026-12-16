@@ -398,6 +398,7 @@
         </div>
       </a>
       <div class="header-right">
+        <button type="button" class="nav-pill hide-sm" id="shareProjectBtn" style="cursor:pointer;">🔗 Поделиться</button>
         <a class="nav-pill discord hide-sm" id="headerDiscordBadge" href="https://discord.gg/2SV83EtTSK" target="_blank" rel="noopener">Discord</a>
         <button type="button" class="account-btn guest" id="headerAccountBtn">Войти</button>
       </div>
@@ -460,6 +461,9 @@
           </a>
           <a class="btn btn-secondary" style="padding:11px 18px;font-size:13.5px;" href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases/latest/download/Paradox.Launcher.Meow_1.0.0_x64.dmg">
             <div>Paradox Meow (Intel)<small>Спецсборка x86_64</small></div>
+          </a>
+          <a class="btn btn-secondary" style="padding:11px 18px;font-size:13.5px;" href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases/latest/download/Paradox_0.1.0_aarch64.dmg">
+            <div>🤖 Paradox Bot (macOS)<small>Управление Discord-ботом</small></div>
           </a>
           <a class="btn btn-secondary" style="padding:11px 18px;font-size:13.5px;" href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases" target="_blank" rel="noopener">
             <div>Все релизы GitHub<small>Архив и манифесты</small></div>
@@ -539,6 +543,12 @@
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#cbd5e1;margin-top:6px;">
               <input type="checkbox" id="bWelcomeCard"> 🖼️ Генерировать красивую PNG-карточку Paradox (с аватаркой и номером участника)
             </label>
+            <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,214,0.18);">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#cbd5e1;margin-bottom:6px;">
+                <input type="checkbox" id="bDmWelEnabled"> 📩 Отправлять стартовый DM-гайд новичку в ЛС
+              </label>
+              <textarea class="field" id="bDmWelText" rows="3" placeholder="Привет, {username}! Скачать лаунчер: https://pdxparadoxlau.github.io/"></textarea>
+            </div>
           </div>
 
           <!-- 3. Роли -->
@@ -761,6 +771,24 @@
       <div style="position:relative;max-width:92vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:10px;">
         <img id="lightboxImg" src="" alt="" style="max-width:92vw;max-height:80vh;border-radius:14px;border:1px solid rgba(148,163,214,0.35);box-shadow:0 20px 60px rgba(0,0,0,0.8);">
         <div id="lightboxCap" style="color:#e2e8f0;font-size:14px;font-weight:600;text-align:center;"></div>
+      </div>
+    </div>
+
+    <div class="modal-bg" id="shareModal" style="z-index:190;">
+      <div class="modal-box" style="text-align:center;max-width:420px;">
+        <button class="modal-close" data-close="shareModal">×</button>
+        <h2 class="modal-title" style="margin-bottom:6px;">🔗 Поделиться Paradox</h2>
+        <p class="modal-sub" style="margin-bottom:14px;">Позови друзей на ивент «Захват точки» — отсканируй QR-код или скопируй готовое приглашение!</p>
+        <div style="display:inline-block;padding:12px;border-radius:16px;background:#fff;margin-bottom:14px;box-shadow:0 8px 28px rgba(56,189,248,0.25);">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&color=070a13&bgcolor=ffffff&data=https%3A%2F%2Fpdxparadoxlau.github.io%2F" width="180" height="180" alt="QR Paradox" style="display:block;border-radius:6px;">
+        </div>
+        <textarea id="shareInviteText" class="field" rows="3" readonly style="font-size:12.5px;text-align:left;margin-bottom:10px;">⚡ Залетай на Paradox · Захват точки (Forge 1.20.1)!
+Лаунчер и сборка в один клик: https://pdxparadoxlau.github.io/
+Наш Discord: https://discord.gg/2SV83EtTSK</textarea>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn-sm primary" id="copyInviteBtn">📋 Скопировать приглашение</button>
+          <button type="button" class="btn-sm" id="copySiteUrlBtn">🔗 Только ссылку</button>
+        </div>
       </div>
     </div>
 
@@ -1045,6 +1073,8 @@
           $b("bMediaEmojis").value = mod.media_emojis || "🔥,❤️";
           $b("bMediaThreads").checked = mod.media_threads !== false;
           $b("bWelcomeCard").checked = !!mod.welcome_card;
+          $b("bDmWelEnabled").checked = !!mod.dm_welcome_enabled;
+          $b("bDmWelText").value = mod.dm_welcome_text || "";
           $b("bAppReview").value = mod.app_review_channel || "";
           $b("bAppRole").value = mod.app_accept_role || "";
           $b("bAppTitle").value = mod.app_title || "Заявка на ивент / в команду";
@@ -1182,6 +1212,8 @@
             media_emojis: ($b("bMediaEmojis").value || "🔥,❤️").trim(),
             media_threads: $b("bMediaThreads").checked,
             welcome_card: $b("bWelcomeCard").checked,
+            dm_welcome_enabled: $b("bDmWelEnabled").checked,
+            dm_welcome_text: $b("bDmWelText").value,
             app_review_channel: opt("bAppReview"),
             app_accept_role: opt("bAppRole"),
             app_title: ($b("bAppTitle").value || "Заявка на ивент / в команду").trim().slice(0, 45),
@@ -1561,6 +1593,22 @@
           if (cur) sel.value = cur;
         });
       }
+
+      // Модалка «Поделиться проектом»
+      const shareBtn = document.getElementById("shareProjectBtn");
+      if (shareBtn) shareBtn.onclick = () => document.getElementById("shareModal").classList.add("open");
+      const copyInv = document.getElementById("copyInviteBtn");
+      if (copyInv) copyInv.onclick = () => {
+        navigator.clipboard && navigator.clipboard.writeText(document.getElementById("shareInviteText").value);
+        copyInv.textContent = "✅ Приглашение скопировано!";
+        setTimeout(() => { copyInv.textContent = "📋 Скопировать приглашение"; }, 1800);
+      };
+      const copyUrl = document.getElementById("copySiteUrlBtn");
+      if (copyUrl) copyUrl.onclick = () => {
+        navigator.clipboard && navigator.clipboard.writeText("https://pdxparadoxlau.github.io/");
+        copyUrl.textContent = "✅ Ссылка скопирована!";
+        setTimeout(() => { copyUrl.textContent = "🔗 Только ссылку"; }, 1800);
+      };
 
       // Живой статус Minecraft-сервера Paradox (IP + пинг через mcsrvstat.us)
       let currentMcIp = "";
