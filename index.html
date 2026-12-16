@@ -491,6 +491,7 @@
             <button type="button" class="btn-sm" data-btab="logs">📋 Логи событий</button>
             <button type="button" class="btn-sm" data-btab="community">🧩 Комьюнити</button>
             <button type="button" class="btn-sm" data-btab="rules">📜 Правила</button>
+            <button type="button" class="btn-sm" data-btab="apps">📝 Заявки</button>
           </div>
 
           <!-- 1. Тикеты -->
@@ -533,6 +534,9 @@
             </div>
             <label class="cab-label">Текст приветствия (переменная {user})</label>
             <textarea class="field" id="bWelcomeTxt" rows="3" placeholder="Добро пожаловать на Paradox, {user}!"></textarea>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#cbd5e1;margin-top:6px;">
+              <input type="checkbox" id="bWelcomeCard"> 🖼️ Генерировать красивую PNG-карточку Paradox (с аватаркой и номером участника)
+            </label>
           </div>
 
           <!-- 3. Роли -->
@@ -619,10 +623,37 @@
             </div>
           </div>
 
+          <!-- 8. Заявки -->
+          <div class="bot-tab-pane" data-bpane="apps" style="display:none;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+              <div><label class="cab-label">Канал админов (для рассмотрения)</label><select class="field" id="bAppReview" data-list="text"></select></div>
+              <div><label class="cab-label">Роль при «✅ Принять»</label><select class="field" id="bAppRole" data-list="roles"></select></div>
+              <div><label class="cab-label">Заголовок формы заявки</label><input class="field" id="bAppTitle" maxlength="45" value="Заявка на ивент / в команду"></div>
+              <div><label class="cab-label">IP Minecraft-сервера (для сайта)</label><input class="field" id="bServerIp" placeholder="play.pdxparadox.ru"></div>
+            </div>
+          </div>
+
           <div class="cab-actions" style="margin-top:14px;">
             <button type="button" class="btn-sm primary" id="botSaveCfgBtn">💾 Сохранить все настройки бота</button>
           </div>
           <div id="botCfgStatus" class="status-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="serverStatusSection" style="margin-top:26px;">
+      <div class="card" style="padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-color:rgba(56,189,248,0.35);">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+            <span id="mcDot" style="width:10px;height:10px;border-radius:50%;background:#facc15;box-shadow:0 0 10px rgba(250,204,21,0.7);display:inline-block;"></span>
+            <h3 style="margin:0;font-size:17px;">Сервер Paradox · Захват точки</h3>
+            <span id="mcStatusBadge" class="mod-tag" style="font-size:11.5px;">Ожидание запуска</span>
+          </div>
+          <div style="font-size:13px;color:#94a3b8;" id="mcMetaText">IP: <code id="mcIpDisplay" style="color:#7dd3fc;">Скоро открытие</code> · Версия: Forge 1.20.1</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-sm" id="copyIpBtn">📋 Скопировать IP</button>
+          <a class="btn-sm primary" id="launchGameBtn" href="paradox://play" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">▶ Запустить в лаунчере</a>
         </div>
       </div>
     </section>
@@ -902,6 +933,12 @@
           $b("bCountCh").value = mod.counting_channel || "";
           $b("bTvHub").value = mod.tempvoice_hub || "";
           $b("bTvCat").value = mod.tempvoice_category || "";
+          $b("bWelcomeCard").checked = !!mod.welcome_card;
+          $b("bAppReview").value = mod.app_review_channel || "";
+          $b("bAppRole").value = mod.app_accept_role || "";
+          $b("bAppTitle").value = mod.app_title || "Заявка на ивент / в команду";
+          $b("bServerIp").value = c.server_ip || "";
+          if (c.server_ip) refreshMcStatus(c.server_ip);
           const rl = c.rules || {};
           $b("bRulesCh").value = rl.channel_id || "";
           $b("bRulesColor").value = rl.color || "#6366f1";
@@ -1022,7 +1059,12 @@
             counting_channel: opt("bCountCh"),
             tempvoice_hub: opt("bTvHub"),
             tempvoice_category: opt("bTvCat"),
+            welcome_card: $b("bWelcomeCard").checked,
+            app_review_channel: opt("bAppReview"),
+            app_accept_role: opt("bAppRole"),
+            app_title: ($b("bAppTitle").value || "Заявка на ивент / в команду").trim().slice(0, 45),
           },
+          server_ip: ($b("bServerIp").value || "").trim(),
           rules: {
             channel_id: opt("bRulesCh"),
             color: $b("bRulesColor").value || "#6366f1",
@@ -1084,30 +1126,34 @@
           users.forEach(p => {
             const isMe = p.email && p.email.toLowerCase() === "markkislak69@gmail.com";
             const isAdm = isMe || p.role === "admin" || p.role === "owner";
+            const isBan = p.role === "banned";
             const el = document.createElement("div");
-            el.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(7,10,19,0.72);border:1px solid rgba(148,163,214,0.18);flex-wrap:wrap;";
+            el.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(7,10,19,0.72);border:1px solid " + (isBan ? "rgba(248,113,113,0.45)" : "rgba(148,163,214,0.18)") + ";flex-wrap:wrap;";
             const badge = isMe
               ? '<span style="display:inline-flex;align-items:center;gap:4px;color:#fde047;font-weight:800;font-size:11px;vertical-align:middle;"><img src="paradox-icon.png" width="13" height="13" style="border-radius:3px;" alt="">Owner</span>'
-              : (isAdm ? '<span style="color:#c084fc;font-weight:800;font-size:11px;">ADMIN</span>' : '<span style="color:#64748b;font-size:11px;">Игрок</span>');
+              : (isBan ? '<span style="color:#f87171;font-weight:800;font-size:11px;">🚫 BANNED</span>' : (isAdm ? '<span style="color:#c084fc;font-weight:800;font-size:11px;">ADMIN</span>' : '<span style="color:#64748b;font-size:11px;">Игрок</span>'));
             el.innerHTML =
               '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
               '<img src="' + (p.avatar_url || "paradox-icon.png") + '" width="32" height="32" style="border-radius:8px;object-fit:cover;">' +
               '<div><div style="font-size:13.5px;font-weight:700;color:#fff;">' + String(p.nick || "Игрок").replace(/</g, "&lt;") + ' ' + badge + '</div>' +
               '<div style="font-size:11.5px;color:#94a3b8;">' + String(p.email || "—").replace(/</g, "&lt;") + '</div></div></div>' +
-              (isMe ? '' : '<button type="button" class="btn-sm ' + (isAdm ? 'danger' : 'primary') + '">' + (isAdm ? 'Снять админку' : 'Выдать админку') + '</button>');
-            const btn = el.querySelector("button");
-            if (btn) {
-              btn.onclick = async () => {
-                btn.disabled = true;
-                const nextRole = isAdm ? "user" : "admin";
-                await fetch(SB_URL + "/rest/v1/site_profiles?id=eq." + encodeURIComponent(p.id), {
-                  method: "PATCH",
-                  headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token },
-                  body: JSON.stringify({ role: nextRole })
-                });
-                loadAllUsers();
-              };
-            }
+              (isMe ? '' : '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn-sm u-adm ' + (isAdm ? 'danger' : 'primary') + '">' + (isAdm ? 'Снять админку' : 'Выдать админку') + '</button>' +
+                '<button type="button" class="btn-sm u-ban ' + (isBan ? 'primary' : 'danger') + '">' + (isBan ? 'Разбанить' : '🚫 Бан') + '</button>' +
+              '</div>');
+            const setRole = async (nextRole, btn) => {
+              btn.disabled = true;
+              await fetch(SB_URL + "/rest/v1/site_profiles?id=eq." + encodeURIComponent(p.id), {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token },
+                body: JSON.stringify({ role: nextRole })
+              });
+              loadAllUsers();
+            };
+            const btnAdm = el.querySelector(".u-adm");
+            if (btnAdm) btnAdm.onclick = () => setRole(isAdm ? "user" : "admin", btnAdm);
+            const btnBan = el.querySelector(".u-ban");
+            if (btnBan) btnBan.onclick = () => setRole(isBan ? "user" : "banned", btnBan);
             list.appendChild(el);
           });
         } catch (e) {
@@ -1391,6 +1437,55 @@
           if (cur) sel.value = cur;
         });
       }
+
+      // Живой статус Minecraft-сервера Paradox (IP + пинг через mcsrvstat.us)
+      let currentMcIp = "";
+      async function refreshMcStatus(ip) {
+        currentMcIp = (ip || "").trim();
+        const ipEl = document.getElementById("mcIpDisplay");
+        const dot = document.getElementById("mcDot");
+        const badge = document.getElementById("mcStatusBadge");
+        const meta = document.getElementById("mcMetaText");
+        if (!currentMcIp) {
+          if (ipEl) ipEl.textContent = "Скоро открытие";
+          return;
+        }
+        if (ipEl) ipEl.textContent = currentMcIp;
+        try {
+          const r = await fetch("https://api.mcsrvstat.us/3/" + encodeURIComponent(currentMcIp));
+          const d = await r.json();
+          if (d && d.online) {
+            const on = (d.players && d.players.online) || 0;
+            const mx = (d.players && d.players.max) || 0;
+            if (dot) { dot.style.background = "#4ade80"; dot.style.boxShadow = "0 0 10px rgba(74,222,128,0.8)"; }
+            if (badge) { badge.textContent = "Онлайн: " + on + " / " + mx; badge.style.color = "#86efac"; badge.style.borderColor = "rgba(74,222,128,0.45)"; }
+            if (meta) meta.innerHTML = 'IP: <code id="mcIpDisplay" style="color:#7dd3fc;">' + currentMcIp.replace(/</g, "&lt;") + '</code> · Версия: ' + String(d.version || "Forge 1.20.1").replace(/</g, "&lt;");
+          } else {
+            if (dot) { dot.style.background = "#f87171"; dot.style.boxShadow = "0 0 10px rgba(248,113,113,0.7)"; }
+            if (badge) { badge.textContent = "Сервер офлайн"; badge.style.color = "#fca5a5"; badge.style.borderColor = "rgba(248,113,113,0.4)"; }
+          }
+        } catch (_) {}
+      }
+      const copyIpBtn = document.getElementById("copyIpBtn");
+      if (copyIpBtn) {
+        copyIpBtn.onclick = () => {
+          const toCopy = currentMcIp || "play.pdxparadox.ru";
+          navigator.clipboard && navigator.clipboard.writeText(toCopy);
+          copyIpBtn.textContent = "✅ Скопировано!";
+          setTimeout(() => { copyIpBtn.textContent = "📋 Скопировать IP"; }, 1800);
+        };
+      }
+      // Подтягиваем публичный server_ip из bot_remote_config (если задан)
+      (async () => {
+        try {
+          const r = await fetch(SB_URL + "/rest/v1/bot_remote_config?id=eq.main&select=config", { headers: { apikey: SB_KEY } });
+          if (r.ok) {
+            const rows = await r.json();
+            const ip = rows && rows[0] && rows[0].config && rows[0].config.server_ip;
+            if (ip) refreshMcStatus(ip);
+          }
+        } catch (_) {}
+      })();
 
       // Живые новости, онлайн и список каналов/ролей из бота Paradox (status.json)
       (async () => {
