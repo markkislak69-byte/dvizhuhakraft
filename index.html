@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Paradox Launcher — Захват точки · Minecraft 1.20.1</title>
+  <title>Paradox — Захват точки · Minecraft 1.20.1</title>
   <link rel="icon" type="image/png" href="paradox-icon.png" />
   <style>
     :root {
       --g1: #38bdf8;
       --g2: #3b82f6;
       --g3: #a855f7;
-      --bg: #070a13;
-      --card: rgba(15, 22, 40, 0.78);
+      --grad: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+      --bg: #060912;
+      --card: rgba(13, 20, 38, 0.76);
       --border: rgba(148, 163, 214, 0.18);
     }
     * { box-sizing: border-box; }
@@ -19,29 +20,40 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background:
-        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.22), transparent 42%),
-        radial-gradient(circle at 82% 18%, rgba(168, 85, 247, 0.22), transparent 44%),
-        radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.18), transparent 48%),
+        radial-gradient(circle at 14% 10%, rgba(56, 189, 248, 0.22), transparent 40%),
+        radial-gradient(circle at 86% 16%, rgba(168, 85, 247, 0.24), transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(59, 130, 246, 0.18), transparent 46%),
         var(--bg);
       color: #f1f5f9;
       min-height: 100vh;
       overflow-x: hidden;
     }
+    #bgParticles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
     .wrap {
-      max-width: 1080px;
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 24px 20px 64px;
+      padding: 20px 20px 70px;
     }
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       padding: 12px 18px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      backdrop-filter: blur(14px);
+      border-radius: 18px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
     }
     .brand {
       display: flex;
@@ -49,79 +61,140 @@
       gap: 12px;
       text-decoration: none;
       color: #fff;
+      flex-shrink: 0;
     }
     .brand img {
       width: 40px;
       height: 40px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 0 0 18px rgba(56,189,248,0.28);
     }
-    .brand strong {
-      font-size: 17px;
-      letter-spacing: 0.8px;
+    .brand strong { font-size: 17px; letter-spacing: 0.9px; }
+    .brand small { display: block; font-size: 10.5px; color: #94a3b8; letter-spacing: 1.5px; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .brand small {
-      display: block;
-      font-size: 11px;
-      color: #94a3b8;
-      letter-spacing: 1.4px;
-    }
-    .discord-top {
+    .nav-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 18px;
+      padding: 9px 15px;
       border-radius: 12px;
-      background: #5865F2;
-      color: #fff;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       text-decoration: none;
-      transition: transform .15s, box-shadow .15s;
+      cursor: pointer;
+      transition: .16s ease;
     }
-    .discord-top:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 24px rgba(88, 101, 242, 0.45);
+    .nav-pill:hover {
+      background: rgba(56,189,248,0.16);
+      border-color: rgba(56,189,248,0.45);
+      color: #fff;
     }
+    .nav-pill.discord {
+      background: rgba(88, 101, 242, 0.22);
+      border-color: rgba(88, 101, 242, 0.45);
+    }
+    .nav-pill.discord:hover { background: #5865F2; }
+
+    .account-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px 6px 7px;
+      border-radius: 13px;
+      background: var(--grad);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(59,130,246,0.35);
+      transition: transform .15s, filter .15s;
+    }
+    .account-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .account-btn img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: #0f172a;
+    }
+    .account-btn.guest {
+      padding: 9px 18px;
+    }
+
     .hero {
-      margin-top: 28px;
+      margin-top: 26px;
       position: relative;
-      border-radius: 24px;
+      border-radius: 26px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: linear-gradient(135deg, rgba(10, 15, 30, 0.86), rgba(10, 15, 30, 0.64)), url("capture.jpg") center/cover no-repeat;
-      padding: 56px 40px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      background:
+        linear-gradient(125deg, rgba(7, 11, 24, 0.92) 15%, rgba(12, 18, 36, 0.68) 60%, rgba(168, 85, 247, 0.16) 100%),
+        url("capture.jpg") center/cover no-repeat;
+      padding: 54px 42px;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55);
     }
     .pill {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       padding: 6px 14px;
       border-radius: 99px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 1.2px;
-      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.24));
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(168,85,247,0.22));
+      border: 1px solid rgba(56, 189, 248, 0.42);
       color: #7dd3fc;
       margin-bottom: 16px;
     }
+    .pill-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
+    }
     h1 {
       margin: 0 0 14px;
-      font-size: clamp(32px, 5vw, 52px);
-      line-height: 1.08;
-      letter-spacing: -0.5px;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.06;
+      letter-spacing: -0.6px;
     }
     h1 span {
-      background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+      background: var(--grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .lead {
       max-width: 600px;
       font-size: 16px;
-      line-height: 1.6;
+      line-height: 1.62;
       color: #cbd5e1;
-      margin: 0 0 28px;
+      margin: 0 0 22px;
+    }
+    .mod-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .mod-tag {
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 214, 0.25);
+      color: #e2e8f0;
     }
     .dl-grid {
       display: flex;
@@ -138,83 +211,211 @@
       font-size: 15px;
       text-decoration: none;
       color: #fff;
+      cursor: pointer;
+      border: 0;
       transition: transform .16s, box-shadow .16s, filter .16s;
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
-      box-shadow: 0 10px 28px rgba(59, 130, 246, 0.4);
+      background: var(--grad);
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.42);
     }
     .btn-secondary {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(148, 163, 214, 0.3);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 214, 0.32);
     }
-    .btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
-    }
-    .btn small {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      opacity: 0.8;
-    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn small { display: block; font-size: 11px; font-weight: 600; opacity: 0.82; }
+
     .features {
-      margin-top: 28px;
+      margin-top: 26px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 20px;
+      padding: 22px;
       backdrop-filter: blur(12px);
+      transition: transform .18s, border-color .18s;
     }
-    .card h3 {
-      margin: 0 0 8px;
-      font-size: 16px;
-      color: #fff;
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.42);
     }
-    .card p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: #94a3b8;
-    }
+    .card h3 { margin: 0 0 8px; font-size: 16px; color: #fff; }
+    .card p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #94a3b8; }
+
     footer {
-      margin-top: 40px;
+      margin-top: 44px;
       text-align: center;
       font-size: 13px;
       color: #64748b;
     }
     footer a { color: #7dd3fc; text-decoration: none; }
-    @media (max-width: 640px) {
-      .hero { padding: 32px 22px; }
+
+    /* Модалки входа и личного кабинета */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(4, 7, 15, 0.84);
+      backdrop-filter: blur(12px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #0d1426;
+      border: 1px solid rgba(148, 163, 214, 0.24);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 26px 70px rgba(0,0,0,0.65);
+      position: relative;
+    }
+    .modal-box.wide { max-width: 560px; }
+    .modal-close {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: #cbd5e1;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: rgba(239,68,68,0.22); color: #fff; }
+    .modal-title { margin: 0 0 6px; font-size: 22px; }
+    .modal-sub { margin: 0 0 18px; font-size: 13.5px; color: #94a3b8; }
+
+    .discord-login-btn {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 13px;
+      background: #5865F2;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .discord-login-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #64748b;
+    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .field {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,214,0.24);
+      background: #070a13;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .field:focus { border-color: var(--g1); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .link-btn {
+      background: none; border: 0; color: #7dd3fc; font-size: 12.5px; cursor: pointer;
+      margin-top: 8px; padding: 0;
+    }
+    .status-msg { margin-top: 10px; font-size: 13px; min-height: 18px; color: #7dd3fc; }
+    .status-msg.err { color: #f87171; }
+    .status-msg.ok { color: #4ade80; }
+
+    /* Личный кабинет со скином */
+    .cabinet-grid {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .skin-stage {
+      width: 150px;
+      height: 200px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.18), rgba(7,10,19,0.92));
+      border: 1px solid rgba(148,163,214,0.25);
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      overflow: hidden;
+    }
+    .skin-stage:active { cursor: grabbing; }
+    .skin-stage canvas { width: 150px; height: 200px; image-rendering: pixelated; }
+    .cab-label { display: block; font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin: 10px 0 5px; }
+    .cab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn-sm {
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+    }
+    .btn-sm.primary { background: var(--grad); border: 0; }
+    .btn-sm.danger { border-color: rgba(248,113,113,0.45); color: #fca5a5; }
+    .btn-sm.danger:hover { background: rgba(239,68,68,0.22); color: #fff; }
+
+    @media (max-width: 680px) {
+      .hero { padding: 32px 20px; }
+      .cabinet-grid { grid-template-columns: 1fr; justify-items: center; }
+      .nav-pill.hide-sm { display: none; }
     }
   </style>
 </head>
 <body>
+  <canvas id="bgParticles"></canvas>
   <div class="wrap">
     <header>
       <a class="brand" href="#">
         <img src="paradox-icon.png" alt="Paradox">
         <div>
-          <strong>PARADOX LAUNCHER</strong>
+          <strong>PARADOX</strong>
           <small>MINECRAFT 1.20.1 · FORGE</small>
         </div>
       </a>
-      <a class="discord-top" href="https://discord.gg/2SV83EtTSK" target="_blank" rel="noopener">
-        Discord сервер
-      </a>
+      <div class="header-right">
+        <a class="nav-pill discord hide-sm" href="https://discord.gg/2SV83EtTSK" target="_blank" rel="noopener">Discord</a>
+        <button type="button" class="account-btn guest" id="headerAccountBtn">Войти</button>
+      </div>
     </header>
 
     <section class="hero">
-      <div class="pill">РЕЖИМ: ЗАХВАТ ТОЧКИ · v1.0.0</div>
+      <div class="pill"><span class="pill-dot"></span>ЗАХВАТ ТОЧКИ · v1.0.0</div>
       <h1>Одна кнопка.<br>И ты в <span>Paradox</span>.</h1>
       <p class="lead">
-        Лёгкий и быстрый лаунчер на Rust + Tauri. Java 17, Forge 1.20.1, моды оптимизации и сборка «Захват точки» устанавливаются и обновляются автоматически.
+        Фирменный лаунчер на Rust + Tauri. Java 17, Forge 1.20.1, оптимизация FPS и вся сборка «Захват точки» устанавливаются и обновляются автоматически.
       </p>
+      <div class="mod-tags">
+        <span class="mod-tag">TaCZ Оружие</span>
+        <span class="mod-tag">Superb Warfare</span>
+        <span class="mod-tag">First Aid</span>
+        <span class="mod-tag">SecurityCraft</span>
+        <span class="mod-tag">Embeddium + ModernFix</span>
+      </div>
       <div class="dl-grid">
         <a class="btn btn-primary" href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases/latest/download/Paradox.Launcher_1.0.0_x64-setup.exe">
           <div>Скачать для Windows<small>Windows 10/11 (x64 · 9.3 MB)</small></div>
@@ -227,92 +428,389 @@
 
     <section class="features">
       <div class="card">
+        <h3>Единый аккаунт</h3>
+        <p>Входи через Discord или по почте прямо здесь на сайте и в лаунчере — твой ник и скин всегда с тобой.</p>
+      </div>
+      <div class="card">
         <h3>Автообновление сборки</h3>
         <p>Лаунчер сам докачивает свежие моды, ганпаки и обновления — тебе не нужно ничего переустанавливать вручную.</p>
       </div>
       <div class="card">
         <h3>Максимум FPS</h3>
-        <p>Встроены ModernFix, FerriteCore и Embeddium + переключатель FPS-профилей и умный подбор ОЗУ под твой ПК.</p>
+        <p>Встроены ModernFix, FerriteCore и Embeddium + переключатель FPS-профилей и автоподбор ОЗУ под твой ПК.</p>
       </div>
       <div class="card">
-        <h3>Свой стиль и 3D-скин</h3>
-        <p>8 градиентных тем (синхронизируются с меню игры), обычный и пиксельный стили, видео-фон и 3D-превью скина.</p>
-      </div>
-      <div class="card">
-        <h3>Комфорт и диагностика</h3>
-        <p>Галерея скриншотов, шпаргалка управления TaCZ / Superb Warfare, авторазбор крашей и кнопка «Починить клиент».</p>
+        <h3>Свой стиль и комфорт</h3>
+        <p>8 градиентных тем, 3D-превью скина, галерея скриншотов, бэкап управления и умный разбор крашей.</p>
       </div>
     </section>
 
     <footer>
-      Developed by Tr1s · <a href="https://discord.gg/2SV83EtTSK" target="_blank" rel="noopener">Discord Paradox</a> · <a href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases" target="_blank" rel="noopener">Все релизы</a>
+      Developed by Tr1s · <a href="https://discord.gg/2SV83EtTSK" target="_blank" rel="noopener">Discord Paradox</a> · <a href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases" target="_blank" rel="noopener">Релизы</a>
     </footer>
   </div>
 
-  <div id="authModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(4,7,15,0.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">
-    <div style="max-width:420px;width:100%;background:#0f1628;border:1px solid rgba(148,163,214,0.25);border-radius:20px;padding:28px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,0.6);">
-      <img src="paradox-icon.png" width="52" height="52" style="border-radius:14px;margin-bottom:12px;" alt="Paradox">
-      <h2 id="authTitle" style="margin:0 0 8px;font-size:21px;">Сброс пароля</h2>
-      <p id="authDesc" style="margin:0 0 18px;font-size:14px;color:#94a3b8;line-height:1.5;"></p>
-      <div id="resetForm" style="display:none;flex-direction:column;gap:10px;">
-        <input id="newPass" type="password" placeholder="Новый пароль (от 6 символов)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(148,163,214,0.25);background:#070a13;color:#fff;font-size:14px;outline:none;">
-        <button id="savePassBtn" type="button" style="padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,#38bdf8,#3b82f6,#a855f7);color:#fff;font-weight:800;font-size:14px;cursor:pointer;">СОХРАНИТЬ ПАРОЛЬ</button>
+  <!-- Модалка входа / регистрации -->
+  <div class="modal-bg" id="loginModal">
+    <div class="modal-box">
+      <button class="modal-close" data-close="loginModal">×</button>
+      <h2 class="modal-title">Аккаунт Paradox</h2>
+      <p class="modal-sub">Единый вход для сайта и Paradox Launcher</p>
+      <button type="button" class="discord-login-btn" id="siteDiscordBtn">ВОЙТИ ЧЕРЕЗ DISCORD</button>
+      <div class="divider"><span>или по почте</span></div>
+      <input class="field" id="siteEmail" type="email" placeholder="Почта (email@example.com)">
+      <input class="field" id="sitePass" type="password" placeholder="Пароль (от 6 символов)">
+      <div class="row-2">
+        <button type="button" class="btn btn-primary" style="justify-content:center;padding:12px;" id="siteSignInBtn">Войти</button>
+        <button type="button" class="btn btn-secondary" style="justify-content:center;padding:12px;" id="siteSignUpBtn">Регистрация</button>
       </div>
-      <div id="authStatus" style="margin-top:12px;font-size:13px;color:#7dd3fc;"></div>
-      <button id="closeAuthBtn" type="button" style="margin-top:16px;padding:9px 18px;border-radius:10px;border:1px solid rgba(148,163,214,0.25);background:transparent;color:#cbd5e1;cursor:pointer;font-size:13px;">Закрыть</button>
+      <button type="button" class="link-btn" id="siteResetBtn">Забыл пароль?</button>
+      <div class="status-msg" id="loginStatus"></div>
+    </div>
+  </div>
+
+  <!-- Личный кабинет (профиль + 3D-скин) -->
+  <div class="modal-bg" id="cabinetModal">
+    <div class="modal-box wide">
+      <button class="modal-close" data-close="cabinetModal">×</button>
+      <h2 class="modal-title">Личный кабинет</h2>
+      <p class="modal-sub" id="cabEmail">Игрок Paradox</p>
+      <div class="cabinet-grid">
+        <div>
+          <div class="skin-stage" title="Покрути мышкой">
+            <canvas id="siteSkin3d" width="150" height="200"></canvas>
+          </div>
+          <div style="text-align:center;font-size:11px;color:#64748b;margin-top:6px;">Покрути скин мышкой</div>
+        </div>
+        <div>
+          <label class="cab-label">Игровой ник</label>
+          <input class="field" id="cabNick" type="text" maxlength="16" placeholder="Твой ник в Minecraft">
+          <div class="cab-actions">
+            <button type="button" class="btn-sm primary" id="cabSaveNick">Сохранить ник</button>
+            <button type="button" class="btn-sm" id="cabUploadSkin">Загрузить скин (.png)</button>
+            <button type="button" class="btn-sm" id="cabResetSkin">Сбросить скин</button>
+          </div>
+          <input type="file" id="cabSkinFile" accept="image/png" hidden>
+          <div class="status-msg" id="cabStatus"></div>
+          <div class="cab-actions" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+            <button type="button" class="btn-sm danger" id="cabLogout">Выйти из аккаунта</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка сброса пароля / подтверждения почты -->
+  <div class="modal-bg" id="authModal">
+    <div class="modal-box" style="text-align:center;">
+      <button class="modal-close" data-close="authModal">×</button>
+      <img src="paradox-icon.png" width="52" height="52" style="border-radius:14px;margin-bottom:12px;" alt="Paradox">
+      <h2 id="authTitle" class="modal-title">Сброс пароля</h2>
+      <p id="authDesc" class="modal-sub"></p>
+      <div id="resetForm" style="display:none;flex-direction:column;gap:10px;">
+        <input id="newPass" class="field" type="password" placeholder="Новый пароль (от 6 символов)">
+        <button id="savePassBtn" type="button" class="btn btn-primary" style="justify-content:center;">СОХРАНИТЬ ПАРОЛЬ</button>
+      </div>
+      <div id="authStatus" class="status-msg"></div>
     </div>
   </div>
 
   <script>
     (function () {
-      const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
-      const type = hash.get("type");
-      const token = hash.get("access_token");
-      if (!type && !token) return;
-      const modal = document.getElementById("authModal");
-      const title = document.getElementById("authTitle");
-      const desc = document.getElementById("authDesc");
-      const form = document.getElementById("resetForm");
-      const st = document.getElementById("authStatus");
-      modal.style.display = "flex";
-      document.getElementById("closeAuthBtn").onclick = () => { modal.style.display = "none"; history.replaceState(null, "", location.pathname); };
+      const SB_URL = "https://rqyhpnzmzwbwqosarskl.supabase.co";
+      const SB_KEY = "sb_publishable_bXEaQnYmThftpdSbdVs_MA_m7mNPh_u";
+      const STORE_KEY = "pdx_site_session";
 
-      if (type === "recovery" && token) {
-        title.textContent = "Новый пароль";
-        desc.textContent = "Введи новый пароль для своего аккаунта Paradox Launcher.";
-        form.style.display = "flex";
-        document.getElementById("savePassBtn").onclick = async () => {
-          const pw = document.getElementById("newPass").value;
-          if (!pw || pw.length < 6) { st.style.color = "#f87171"; st.textContent = "Пароль должен быть не короче 6 символов."; return; }
-          st.style.color = "#7dd3fc"; st.textContent = "Сохраняю…";
-          try {
-            const r = await fetch("https://rqyhpnzmzwbwqosarskl.supabase.co/auth/v1/user", {
+      let session = null;
+      let skinImg = null;
+
+      // Живые частицы на фоне
+      const bgc = document.getElementById("bgParticles");
+      const bgx = bgc.getContext("2d");
+      let pts = [];
+      function resizeBg() {
+        bgc.width = innerWidth;
+        bgc.height = innerHeight;
+        pts = Array.from({ length: 42 }, () => ({
+          x: Math.random() * bgc.width,
+          y: Math.random() * bgc.height,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: -0.15 - Math.random() * 0.35,
+          r: 1.2 + Math.random() * 2.2,
+          c: Math.random() > 0.5 ? "rgba(56,189,248,0.45)" : "rgba(168,85,247,0.42)"
+        }));
+      }
+      resizeBg();
+      addEventListener("resize", resizeBg);
+      (function animBg() {
+        bgx.clearRect(0, 0, bgc.width, bgc.height);
+        for (const p of pts) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.y < -10) { p.y = bgc.height + 10; p.x = Math.random() * bgc.width; }
+          if (p.x < -10) p.x = bgc.width + 10;
+          if (p.x > bgc.width + 10) p.x = -10;
+          bgx.fillStyle = p.c;
+          bgx.beginPath(); bgx.arc(p.x, p.y, p.r, 0, Math.PI * 2); bgx.fill();
+        }
+        requestAnimationFrame(animBg);
+      })();
+
+      // Закрытие модалок
+      document.querySelectorAll("[data-close]").forEach(b => {
+        b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open");
+      });
+      document.querySelectorAll(".modal-bg").forEach(m => {
+        m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
+      });
+
+      function saveSession(s) {
+        session = s;
+        if (s) localStorage.setItem(STORE_KEY, JSON.stringify(s));
+        else localStorage.removeItem(STORE_KEY);
+        renderHeader();
+      }
+
+      function userNick(u) {
+        const m = (u && u.user_metadata) || {};
+        return m.minecraft_nick || m.custom_claims?.global_name || m.full_name || m.name || (u && u.email ? u.email.split("@")[0] : "Игрок");
+      }
+
+      function userAvatar(u) {
+        const m = (u && u.user_metadata) || {};
+        return m.avatar_url || m.picture || "paradox-icon.png";
+      }
+
+      function loadSkinFromUser(u) {
+        const dataUrl = (u && u.user_metadata && u.user_metadata.skin_data_url) || localStorage.getItem("pdx_site_skin") || "";
+        if (!dataUrl) { skinImg = null; return; }
+        const img = new Image();
+        img.onload = () => { skinImg = img; };
+        img.src = dataUrl;
+      }
+
+      function renderHeader() {
+        const btn = document.getElementById("headerAccountBtn");
+        if (session && session.user) {
+          const nick = userNick(session.user);
+          const ava = userAvatar(session.user);
+          btn.classList.remove("guest");
+          btn.innerHTML = '<img src="' + ava + '" alt=""><span>' + nick + '</span>';
+          btn.onclick = () => {
+            document.getElementById("cabEmail").textContent = session.user.email || "Аккаунт Discord";
+            document.getElementById("cabNick").value = nick;
+            document.getElementById("cabStatus").textContent = "";
+            loadSkinFromUser(session.user);
+            document.getElementById("cabinetModal").classList.add("open");
+          };
+        } else {
+          btn.classList.add("guest");
+          btn.textContent = "Войти";
+          btn.onclick = () => {
+            document.getElementById("loginStatus").textContent = "";
+            document.getElementById("loginModal").classList.add("open");
+          };
+        }
+      }
+
+      async function fetchUser(token) {
+        const r = await fetch(SB_URL + "/auth/v1/user", {
+          headers: { apikey: SB_KEY, Authorization: "Bearer " + token }
+        });
+        if (!r.ok) return null;
+        return r.json();
+      }
+
+      // Восстановление сессии
+      (async () => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+          if (raw && raw.access_token) {
+            const u = await fetchUser(raw.access_token);
+            if (u) saveSession({ access_token: raw.access_token, user: u });
+            else saveSession(null);
+          } else {
+            renderHeader();
+          }
+        } catch (_) { renderHeader(); }
+      })();
+
+      // Discord OAuth прямо на сайте
+      document.getElementById("siteDiscordBtn").onclick = () => {
+        const redirect = encodeURIComponent(location.origin + location.pathname);
+        location.href = SB_URL + "/auth/v1/authorize?provider=discord&redirect_to=" + redirect;
+      };
+
+      // Вход / Регистрация / Сброс пароля по почте
+      async function emailAction(kind) {
+        const email = document.getElementById("siteEmail").value.trim();
+        const password = document.getElementById("sitePass").value;
+        const st = document.getElementById("loginStatus");
+        st.className = "status-msg";
+        if (!email.includes("@")) { st.classList.add("err"); st.textContent = "Введи корректную почту."; return; }
+        if (kind !== "reset" && password.length < 6) { st.classList.add("err"); st.textContent = "Пароль от 6 символов."; return; }
+        st.textContent = "Подожди…";
+        try {
+          let url = SB_URL + "/auth/v1/token?grant_type=password";
+          let body = { email, password };
+          if (kind === "signup") url = SB_URL + "/auth/v1/signup";
+          if (kind === "reset") { url = SB_URL + "/auth/v1/recover"; body = { email }; }
+          const r = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: SB_KEY },
+            body: JSON.stringify(body)
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) { st.classList.add("err"); st.textContent = d.error_description || d.msg || "Ошибка авторизации."; return; }
+          if (kind === "reset") { st.classList.add("ok"); st.textContent = "Письмо для сброса пароля отправлено!"; return; }
+          if (d.access_token) {
+            const u = d.user || await fetchUser(d.access_token);
+            saveSession({ access_token: d.access_token, user: u });
+            document.getElementById("loginModal").classList.remove("open");
+          } else {
+            st.classList.add("ok");
+            st.textContent = "Письмо подтверждения отправлено на почту!";
+          }
+        } catch (e) {
+          st.classList.add("err"); st.textContent = "Ошибка сети: " + e;
+        }
+      }
+      document.getElementById("siteSignInBtn").onclick = () => emailAction("signin");
+      document.getElementById("siteSignUpBtn").onclick = () => emailAction("signup");
+      document.getElementById("siteResetBtn").onclick = () => emailAction("reset");
+
+      // Личный кабинет: ник, скин, выход
+      document.getElementById("cabSaveNick").onclick = async () => {
+        if (!session) return;
+        const nick = document.getElementById("cabNick").value.trim().replace(/[^a-zA-Z0-9_]/g, "").slice(0, 16);
+        const st = document.getElementById("cabStatus");
+        if (nick.length < 3) { st.className = "status-msg err"; st.textContent = "Ник: от 3 до 16 латинских символов."; return; }
+        st.className = "status-msg"; st.textContent = "Сохраняю…";
+        const r = await fetch(SB_URL + "/auth/v1/user", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token },
+          body: JSON.stringify({ data: { minecraft_nick: nick } })
+        });
+        if (r.ok) {
+          const u = await r.json();
+          saveSession({ access_token: session.access_token, user: u });
+          st.className = "status-msg ok"; st.textContent = "Ник сохранён!";
+        } else {
+          st.className = "status-msg err"; st.textContent = "Не удалось сохранить ник.";
+        }
+      };
+
+      document.getElementById("cabUploadSkin").onclick = () => document.getElementById("cabSkinFile").click();
+      document.getElementById("cabSkinFile").onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const dataUrl = reader.result;
+          localStorage.setItem("pdx_site_skin", dataUrl);
+          const img = new Image();
+          img.onload = () => { skinImg = img; };
+          img.src = dataUrl;
+          const st = document.getElementById("cabStatus");
+          st.className = "status-msg ok";
+          st.textContent = "Скин загружен и отображается в 3D!";
+        };
+        reader.readAsDataURL(f);
+      };
+      document.getElementById("cabResetSkin").onclick = () => {
+        localStorage.removeItem("pdx_site_skin");
+        skinImg = null;
+        const st = document.getElementById("cabStatus");
+        st.className = "status-msg ok"; st.textContent = "Скин сброшен на стандартный.";
+      };
+      document.getElementById("cabLogout").onclick = () => {
+        saveSession(null);
+        document.getElementById("cabinetModal").classList.remove("open");
+      };
+
+      // Обработка хэша из Supabase (Discord callback, подтверждение почты, сброс пароля)
+      (async () => {
+        const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+        const type = hash.get("type");
+        const token = hash.get("access_token");
+        if (!token) return;
+        history.replaceState(null, "", location.pathname);
+
+        if (type === "recovery") {
+          const modal = document.getElementById("authModal");
+          document.getElementById("authTitle").textContent = "Новый пароль";
+          document.getElementById("authDesc").textContent = "Введи новый пароль для аккаунта Paradox Launcher.";
+          document.getElementById("resetForm").style.display = "flex";
+          modal.classList.add("open");
+          document.getElementById("savePassBtn").onclick = async () => {
+            const pw = document.getElementById("newPass").value;
+            const st = document.getElementById("authStatus");
+            if (pw.length < 6) { st.className = "status-msg err"; st.textContent = "Пароль от 6 символов."; return; }
+            st.className = "status-msg"; st.textContent = "Сохраняю…";
+            const r = await fetch(SB_URL + "/auth/v1/user", {
               method: "PUT",
-              headers: {
-                "Content-Type": "application/json",
-                "apikey": "sb_publishable_bXEaQnYmThftpdSbdVs_MA_m7mNPh_u",
-                "Authorization": "Bearer " + token
-              },
+              headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + token },
               body: JSON.stringify({ password: pw })
             });
             if (r.ok) {
-              form.style.display = "none";
-              st.style.color = "#4ade80";
-              st.textContent = "Пароль успешно изменён! Теперь можешь войти в Paradox Launcher.";
+              document.getElementById("resetForm").style.display = "none";
+              st.className = "status-msg ok"; st.textContent = "Пароль успешно изменён! Можешь войти в лаунчер.";
             } else {
-              const d = await r.json().catch(() => ({}));
-              st.style.color = "#f87171";
-              st.textContent = d.msg || d.error_description || "Не удалось обновить пароль.";
+              st.className = "status-msg err"; st.textContent = "Не удалось обновить пароль.";
             }
-          } catch (e) {
-            st.style.color = "#f87171";
-            st.textContent = "Ошибка сети: " + e;
+          };
+          return;
+        }
+
+        const u = await fetchUser(token);
+        if (u) saveSession({ access_token: token, user: u });
+        if (type === "signup") {
+          document.getElementById("authTitle").textContent = "Почта подтверждена!";
+          document.getElementById("authDesc").textContent = "Твой аккаунт Paradox активирован. Можешь пользоваться сайтом и лаунчером!";
+          document.getElementById("resetForm").style.display = "none";
+          document.getElementById("authModal").classList.add("open");
+        }
+      })();
+
+      // 3D-превью скина в личном кабинете
+      (function init3d() {
+        const c = document.getElementById("siteSkin3d");
+        const ctx = c.getContext("2d");
+        let yaw = 0.42, drag = false, lx = 0, t = 0;
+        c.addEventListener("pointerdown", e => { drag = true; lx = e.clientX; c.setPointerCapture && c.setPointerCapture(e.pointerId); });
+        addEventListener("pointermove", e => { if (!drag) return; yaw += (e.clientX - lx) * 0.022; lx = e.clientX; });
+        addEventListener("pointerup", () => { drag = false; });
+
+        function box(cx, cy, w, h, d, a, fc, sc, tc, tex, uf, ub, us) {
+          const cos = Math.cos(a), sin = Math.sin(a);
+          const fw = Math.abs(cos) * w, sw = Math.abs(sin) * d, tot = fw + sw, x0 = cx - tot / 2;
+          function face(x, y, bw, bh, uv, fb) {
+            if (bw < 0.5) return;
+            if (tex && uv) { ctx.imageSmoothingEnabled = false; ctx.drawImage(tex, uv[0], uv[1], uv[2], uv[3], x, y, bw, bh); }
+            else { ctx.fillStyle = fb; ctx.fillRect(x, y, bw, bh); }
+            ctx.strokeStyle = "rgba(0,0,0,0.22)"; ctx.lineWidth = 0.8; ctx.strokeRect(x, y, bw, bh);
           }
-        };
-      } else {
-        title.textContent = "Почта подтверждена!";
-        desc.textContent = "Твой аккаунт Paradox Launcher активирован. Можешь закрыть эту вкладку и войти в лаунчер.";
-      }
+          const mu = cos >= 0 ? uf : ub;
+          if (sin >= 0) { face(x0, cy, fw, h, mu, fc); face(x0 + fw, cy, sw, h, us, sc); }
+          else { face(x0, cy, sw, h, us, sc); face(x0 + sw, cy, fw, h, mu, fc); }
+          ctx.fillStyle = tc; ctx.fillRect(x0, cy, tot, 2);
+        }
+
+        (function loop() {
+          t += 0.03; if (!drag) yaw += 0.012;
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.fillStyle = "rgba(0,0,0,0.35)";
+          ctx.beginPath(); ctx.ellipse(75, 184, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
+          const tex = skinImg && skinImg.naturalWidth === 64 ? skinImg : null;
+          const sw = Math.sin(t * 1.4) * 3, cx = 75, ao = Math.max(12, Math.abs(Math.cos(yaw)) * 22);
+          box(cx - ao * 0.42, 124 + sw * 0.4, 15, 44, 15, yaw, "#1e3a8a", "#172554", "rgba(255,255,255,0.08)", tex, [4,20,4,12], [12,20,4,12], [0,20,4,12]);
+          box(cx + ao * 0.42, 124 - sw * 0.4, 15, 44, 15, yaw, "#1d4ed8", "#1e3a8a", "rgba(255,255,255,0.08)", tex, [4,20,4,12], [12,20,4,12], [0,20,4,12]);
+          box(cx, 74, 30, 50, 15, yaw, "#0ea5e9", "#0369a1", "rgba(255,255,255,0.12)", tex, [20,20,8,12], [32,20,8,12], [16,20,4,12]);
+          box(cx - ao, 74 - sw, 13, 46, 13, yaw, "#38bdf8", "#0284c7", "rgba(255,255,255,0.12)", tex, [44,20,4,12], [52,20,4,12], [40,20,4,12]);
+          box(cx + ao, 74 + sw, 13, 46, 13, yaw, "#38bdf8", "#0284c7", "rgba(255,255,255,0.12)", tex, [44,20,4,12], [52,20,4,12], [40,20,4,12]);
+          box(cx, 36, 34, 34, 34, yaw, "#f1c27d", "#d4a36a", "rgba(255,255,255,0.16)", tex, [8,8,8,8], [24,8,8,8], [0,8,8,8]);
+          requestAnimationFrame(loop);
+        })();
+      })();
     })();
   </script>
 </body>
