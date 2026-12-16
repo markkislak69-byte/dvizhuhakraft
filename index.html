@@ -495,9 +495,9 @@
           <!-- 1. Тикеты -->
           <div class="bot-tab-pane" data-bpane="tickets">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
-              <div><label class="cab-label">Категория тикетов (ID)</label><input class="field" id="bTicketCat" placeholder="ID категории"></div>
-              <div><label class="cab-label">Роль поддержки (ID)</label><input class="field" id="bTicketRole" placeholder="ID роли"></div>
-              <div><label class="cab-label">Лог-канал тикетов (ID)</label><input class="field" id="bTicketLog" placeholder="ID канала"></div>
+              <div><label class="cab-label">Категория тикетов</label><select class="field" id="bTicketCat" data-list="categories"></select></div>
+              <div><label class="cab-label">Роль поддержки</label><select class="field" id="bTicketRole" data-list="roles"></select></div>
+              <div><label class="cab-label">Лог-канал тикетов</label><select class="field" id="bTicketLog" data-list="text"></select></div>
               <div><label class="cab-label">Задержка удаления (сек)</label><input class="field" id="bCloseDelay" type="number" min="0" max="3600" value="5"></div>
               <div><label class="cab-label">Макс. тикетов на игрока (0 = ∞)</label><input class="field" id="bMaxOpen" type="number" min="0" max="100" value="1"></div>
             </div>
@@ -515,7 +515,7 @@
           <!-- 2. Приветствие -->
           <div class="bot-tab-pane" data-bpane="welcome" style="display:none;">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
-              <div><label class="cab-label">Канал приветствий (ID)</label><input class="field" id="bWelcomeCh" placeholder="Пусто — выключено"></div>
+              <div><label class="cab-label">Канал приветствий</label><select class="field" id="bWelcomeCh" data-list="text"></select></div>
             </div>
             <label class="cab-label">Текст приветствия (переменная {user})</label>
             <textarea class="field" id="bWelcomeTxt" rows="3" placeholder="Добро пожаловать на Paradox, {user}!"></textarea>
@@ -524,7 +524,7 @@
           <!-- 3. Роли -->
           <div class="bot-tab-pane" data-bpane="roles" style="display:none;">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
-              <div><label class="cab-label">Авто-роль при входе (ID роли)</label><input class="field" id="bAutoRole" placeholder="Пусто — выключено"></div>
+              <div><label class="cab-label">Авто-роль при входе</label><select class="field" id="bAutoRole" data-list="roles"></select></div>
             </div>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#cbd5e1;margin-top:4px;">
               <input type="checkbox" id="bAutoRoleBots"> Выдавать авто-роль также ботам
@@ -559,25 +559,25 @@
           <!-- 5. Логи событий -->
           <div class="bot-tab-pane" data-bpane="logs" style="display:none;">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
-              <div><label class="cab-label">Лог модерации (ID канала)</label><input class="field" id="bLogMod" placeholder="Пусто — выкл"></div>
-              <div><label class="cab-label">Лог сообщений (ID канала)</label><input class="field" id="bLogMsg" placeholder="Пусто — выкл"></div>
-              <div><label class="cab-label">Лог участников (ID канала)</label><input class="field" id="bLogMem" placeholder="Пусто — выкл"></div>
-              <div><label class="cab-label">Лог голосовых (ID канала)</label><input class="field" id="bLogVoice" placeholder="Пусто — выкл"></div>
-              <div><label class="cab-label">Канал алертов (ID канала)</label><input class="field" id="bAlertCh" placeholder="Пусто — выкл"></div>
+              <div><label class="cab-label">Лог модерации</label><select class="field" id="bLogMod" data-list="text"></select></div>
+              <div><label class="cab-label">Лог сообщений</label><select class="field" id="bLogMsg" data-list="text"></select></div>
+              <div><label class="cab-label">Лог участников</label><select class="field" id="bLogMem" data-list="text"></select></div>
+              <div><label class="cab-label">Лог голосовых</label><select class="field" id="bLogVoice" data-list="text"></select></div>
+              <div><label class="cab-label">Канал алертов</label><select class="field" id="bAlertCh" data-list="text"></select></div>
             </div>
           </div>
 
           <!-- 6. Комьюнити -->
           <div class="bot-tab-pane" data-bpane="community" style="display:none;">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
-              <div><label class="cab-label">Канал новостей для сайта (ID)</label><input class="field" id="bNewsCh" placeholder="ID канала новостей"></div>
-              <div><label class="cab-label">Предложения / идеи (ID)</label><input class="field" id="bSuggCh" placeholder="Пусто — выкл"></div>
-              <div><label class="cab-label">Starboard канал (ID)</label><input class="field" id="bStarCh" placeholder="Пусто — выкл"></div>
+              <div><label class="cab-label">Канал новостей для сайта</label><select class="field" id="bNewsCh" data-list="text"></select></div>
+              <div><label class="cab-label">Предложения / идеи</label><select class="field" id="bSuggCh" data-list="text"></select></div>
+              <div><label class="cab-label">Starboard канал</label><select class="field" id="bStarCh" data-list="text"></select></div>
               <div><label class="cab-label">Starboard эмодзи</label><input class="field" id="bStarEmoji" value="⭐"></div>
               <div><label class="cab-label">Starboard порог реакций</label><input class="field" id="bStarThr" type="number" min="1" max="50" value="3"></div>
-              <div><label class="cab-label">Считалка / Counting (ID)</label><input class="field" id="bCountCh" placeholder="Пусто — выкл"></div>
-              <div><label class="cab-label">Приватные войсы · Хаб (ID)</label><input class="field" id="bTvHub" placeholder="ID войс-канала"></div>
-              <div><label class="cab-label">Приватные войсы · Категория (ID)</label><input class="field" id="bTvCat" placeholder="ID категории"></div>
+              <div><label class="cab-label">Считалка / Counting</label><select class="field" id="bCountCh" data-list="text"></select></div>
+              <div><label class="cab-label">Приватные войсы · Хаб</label><select class="field" id="bTvHub" data-list="voice"></select></div>
+              <div><label class="cab-label">Приватные войсы · Категория</label><select class="field" id="bTvCat" data-list="categories"></select></div>
             </div>
           </div>
 
@@ -1244,12 +1244,38 @@
         }
       })();
 
-      // Живые новости и онлайн Discord из бота Paradox (status.json)
+      function populateBotSelects(meta) {
+        if (!meta) return;
+        if (meta.guild_id && $b("botGuildId") && !$b("botGuildId").value) {
+          $b("botGuildId").value = meta.guild_id;
+        }
+        const map = {
+          text: { items: meta.text_channels || [], prefix: "#" },
+          voice: { items: meta.voice_channels || [], prefix: "🔊 " },
+          categories: { items: meta.categories || [], prefix: "📁 " },
+          roles: { items: meta.roles || [], prefix: "@" },
+        };
+        document.querySelectorAll("#botControlBlock select[data-list]").forEach(sel => {
+          const cur = sel.value;
+          const kind = sel.dataset.list;
+          const cfg = map[kind] || { items: [], prefix: "" };
+          sel.innerHTML = '<option value="">— выключено —</option>' + cfg.items.map(it =>
+            '<option value="' + it.id + '">' + cfg.prefix + String(it.name).replace(/</g, "&lt;") + '</option>'
+          ).join("");
+          if (cur) sel.value = cur;
+        });
+      }
+
+      // Живые новости, онлайн и список каналов/ролей из бота Paradox (status.json)
       (async () => {
         try {
           const r = await fetch("status.json?t=" + Date.now());
           if (!r.ok) return;
           const d = await r.json();
+          if (d.guild_meta) {
+            populateBotSelects(d.guild_meta);
+            if (session && isAdminUser(session.user)) loadBotConfig();
+          }
           const db = document.getElementById("headerDiscordBadge");
           if (db && d.discord_members > 0) {
             db.textContent = "Discord · " + d.discord_online + " онлайн / " + d.discord_members;
