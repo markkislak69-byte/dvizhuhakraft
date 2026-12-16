@@ -490,6 +490,7 @@
             <button type="button" class="btn-sm" data-btab="automod">🛡️ Автомодерация</button>
             <button type="button" class="btn-sm" data-btab="logs">📋 Логи событий</button>
             <button type="button" class="btn-sm" data-btab="community">🧩 Комьюнити</button>
+            <button type="button" class="btn-sm" data-btab="rules">📜 Правила</button>
           </div>
 
           <!-- 1. Тикеты -->
@@ -591,6 +592,30 @@
               <div><label class="cab-label">Считалка / Counting</label><select class="field" id="bCountCh" data-list="text"></select></div>
               <div><label class="cab-label">Приватные войсы · Хаб</label><select class="field" id="bTvHub" data-list="voice"></select></div>
               <div><label class="cab-label">Приватные войсы · Категория</label><select class="field" id="bTvCat" data-list="categories"></select></div>
+            </div>
+          </div>
+
+          <!-- 7. Правила -->
+          <div class="bot-tab-pane" data-bpane="rules" style="display:none;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+              <div><label class="cab-label">Канал правил</label><select class="field" id="bRulesCh" data-list="text"></select></div>
+              <div><label class="cab-label">Цвет Embed</label><input class="field" id="bRulesColor" type="color" value="#6366f1" style="height:40px;padding:4px;"></div>
+              <div><label class="cab-label">Шапка сверху (Author)</label><input class="field" id="bRulesAuthor" value="Paradox · Официальный регламент"></div>
+              <div><label class="cab-label">Миниатюра справа (URL)</label><input class="field" id="bRulesThumb" value="https://pdxparadoxlau.github.io/paradox-icon.png"></div>
+            </div>
+            <label class="cab-label">Заголовок</label>
+            <input class="field" id="bRulesTitle" value="📜 Регламент проекта Paradox">
+            <label class="cab-label">Вступление (описание сверху)</label>
+            <textarea class="field" id="bRulesDesc" rows="2">Начиная игру на сервере, вы автоматически соглашаетесь со всеми правилами.</textarea>
+            <label class="cab-label">Пункты правил (Раздел | Пункт 1 • Пункт 2)</label>
+            <textarea class="field" id="bRulesBody" rows="6" placeholder="I. Общие положения | • Пункт 1 • Пункт 2"></textarea>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+              <div><label class="cab-label">Подпись внизу (Footer)</label><input class="field" id="bRulesFooter" value="Paradox · Соблюдайте правила и уважайте друг друга"></div>
+              <div><label class="cab-label">Баннер снизу (URL)</label><input class="field" id="bRulesImage" placeholder="https://pdxparadoxlau.github.io/capture.jpg"></div>
+              <div><label class="cab-label">✅ Кнопка «Принимаю» → выдать роль</label><select class="field" id="bRulesAcceptRole" data-list="roles"></select></div>
+              <div><label class="cab-label">Текст кнопки принятия</label><input class="field" id="bRulesAcceptLabel" value="✅ Принимаю правила"></div>
+              <div><label class="cab-label">🌐 Кнопка-ссылка (текст)</label><input class="field" id="bRulesLinkLabel" value="🌐 Сайт Paradox"></div>
+              <div><label class="cab-label">Ссылка URL</label><input class="field" id="bRulesLinkUrl" value="https://pdxparadoxlau.github.io/"></div>
             </div>
           </div>
 
@@ -877,6 +902,20 @@
           $b("bCountCh").value = mod.counting_channel || "";
           $b("bTvHub").value = mod.tempvoice_hub || "";
           $b("bTvCat").value = mod.tempvoice_category || "";
+          const rl = c.rules || {};
+          $b("bRulesCh").value = rl.channel_id || "";
+          $b("bRulesColor").value = rl.color || "#6366f1";
+          $b("bRulesAuthor").value = rl.author ?? "Paradox · Официальный регламент";
+          $b("bRulesThumb").value = rl.thumb ?? "https://pdxparadoxlau.github.io/paradox-icon.png";
+          $b("bRulesTitle").value = rl.title ?? "📜 Регламент проекта Paradox";
+          $b("bRulesDesc").value = rl.description ?? "Начиная игру на сервере, вы автоматически соглашаетесь со всеми правилами.";
+          $b("bRulesBody").value = rl.body || "";
+          $b("bRulesFooter").value = rl.footer ?? "Paradox · Соблюдайте правила и уважайте друг друга";
+          $b("bRulesImage").value = rl.image || "";
+          $b("bRulesAcceptRole").value = rl.accept_role_id || "";
+          $b("bRulesAcceptLabel").value = rl.accept_label ?? "✅ Принимаю правила";
+          $b("bRulesLinkLabel").value = rl.link_label ?? "🌐 Сайт Paradox";
+          $b("bRulesLinkUrl").value = rl.link_url ?? "https://pdxparadoxlau.github.io/";
           if (st) { st.className = "status-msg"; st.textContent = ""; }
         } catch (_) {}
       }
@@ -983,6 +1022,21 @@
             counting_channel: opt("bCountCh"),
             tempvoice_hub: opt("bTvHub"),
             tempvoice_category: opt("bTvCat"),
+          },
+          rules: {
+            channel_id: opt("bRulesCh"),
+            color: $b("bRulesColor").value || "#6366f1",
+            author: $b("bRulesAuthor").value.trim(),
+            thumb: $b("bRulesThumb").value.trim(),
+            title: $b("bRulesTitle").value.trim(),
+            description: $b("bRulesDesc").value.trim(),
+            body: $b("bRulesBody").value,
+            footer: $b("bRulesFooter").value.trim(),
+            image: $b("bRulesImage").value.trim(),
+            accept_role_id: opt("bRulesAcceptRole"),
+            accept_label: $b("bRulesAcceptLabel").value.trim(),
+            link_label: $b("bRulesLinkLabel").value.trim(),
+            link_url: $b("bRulesLinkUrl").value.trim(),
           }
         };
         try {
