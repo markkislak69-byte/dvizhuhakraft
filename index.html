@@ -492,6 +492,7 @@
             <button type="button" class="btn-sm" data-btab="community">🧩 Комьюнити</button>
             <button type="button" class="btn-sm" data-btab="rules">📜 Правила</button>
             <button type="button" class="btn-sm" data-btab="apps">📝 Заявки</button>
+            <button type="button" class="btn-sm" data-btab="hof">🏆 Зал славы</button>
           </div>
 
           <!-- 1. Тикеты -->
@@ -596,7 +597,12 @@
               <div><label class="cab-label">Считалка / Counting</label><select class="field" id="bCountCh" data-list="text"></select></div>
               <div><label class="cab-label">Приватные войсы · Хаб</label><select class="field" id="bTvHub" data-list="voice"></select></div>
               <div><label class="cab-label">Приватные войсы · Категория</label><select class="field" id="bTvCat" data-list="categories"></select></div>
+              <div><label class="cab-label">💬 Медиа-канал (реакции/ветки)</label><select class="field" id="bMediaCh" data-list="text"></select></div>
+              <div><label class="cab-label">Реакции медиа-канала</label><input class="field" id="bMediaEmojis" value="🔥,❤️" placeholder="🔥,❤️"></div>
             </div>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#cbd5e1;margin-top:6px;">
+              <input type="checkbox" id="bMediaThreads" checked> Автоматически создавать ветку «Обсуждение» в медиа-канале
+            </label>
           </div>
 
           <!-- 7. Правила -->
@@ -633,6 +639,15 @@
             </div>
           </div>
 
+          <!-- 9. Зал славы -->
+          <div class="bot-tab-pane" data-bpane="hof" style="display:none;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+              <span style="font-size:13px;color:#cbd5e1;">Победители ивентов и MVP — отображаются в блоке «🏆 Зал славы» на главной странице сайта.</span>
+              <button type="button" class="btn-sm primary" id="addHofBtn">➕ Добавить победителя</button>
+            </div>
+            <div id="hofEditorList" style="display:grid;gap:8px;"></div>
+          </div>
+
           <div class="cab-actions" style="margin-top:14px;">
             <button type="button" class="btn-sm primary" id="botSaveCfgBtn">💾 Сохранить все настройки бота</button>
           </div>
@@ -655,6 +670,59 @@
           <button type="button" class="btn-sm" id="copyIpBtn">📋 Скопировать IP</button>
           <a class="btn-sm primary" id="launchGameBtn" href="paradox://play" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">▶ Запустить в лаунчере</a>
         </div>
+      </div>
+    </section>
+
+    <section id="modpackSection" style="margin-top:26px;">
+      <div class="card" style="padding:22px 24px;">
+        <details>
+          <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <h3 style="margin:0;font-size:17px;">📦 Что внутри сборки «Захват точки»</h3>
+              <span class="mod-tag">Forge 1.20.1 · 29 модов</span>
+            </div>
+            <span style="font-size:12.5px;color:#7dd3fc;">Нажми, чтобы раскрыть список ▾</span>
+          </summary>
+          <div style="margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+            <div style="padding:14px;border-radius:14px;background:rgba(7,10,19,0.68);border:1px solid rgba(148,163,214,0.16);">
+              <div style="font-size:13px;font-weight:800;color:#7dd3fc;margin-bottom:8px;">🔫 Оружие, броня и техника</div>
+              <div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;">
+                • Timeless &amp; Classics Zero (TACZ 1.2.0)<br>
+                • Superb Warfare 0.8.9.2 (техника и бои)<br>
+                • LR Tactical + TACZ Guns Lights + TACZ Accel<br>
+                • MM Armor · Endless Ammo · SkyFront
+              </div>
+            </div>
+            <div style="padding:14px;border-radius:14px;background:rgba(7,10,19,0.68);border:1px solid rgba(148,163,214,0.16);">
+              <div style="font-size:13px;font-weight:800;color:#c084fc;margin-bottom:8px;">🛡️ Оборона, медицина и декор</div>
+              <div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;">
+                • SecurityCraft v1.10.2.1 (укреплённые базы)<br>
+                • First Aid (реалистичная система ранений)<br>
+                • Concord Deco · Curios · PackEngine<br>
+                • Paradox Menu (фирменный интерфейс)
+              </div>
+            </div>
+            <div style="padding:14px;border-radius:14px;background:rgba(7,10,19,0.68);border:1px solid rgba(148,163,214,0.16);">
+              <div style="font-size:13px;font-weight:800;color:#86efac;margin-bottom:8px;">⚡ Оптимизация и высокий FPS</div>
+              <div style="font-size:12.5px;color:#cbd5e1;line-height:1.7;">
+                • Embeddium · Starlight · ImmediatelyFast<br>
+                • ModernFix · FerriteCore · EntityCulling<br>
+                • AsyncParticles · AllTheLeaks · FPS Reducer<br>
+                • MouseTweaks · TabTPS · GeckoLib
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="hallOfFameSection" style="display:none;margin-top:26px;">
+      <div class="card" style="padding:24px;border-color:rgba(250,204,21,0.35);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <h3 style="margin:0;font-size:18px;color:#fde047;">🏆 Зал славы · Победители ивентов</h3>
+          <span class="mod-tag" style="border-color:rgba(250,204,21,0.45);color:#fde047;">MVP &amp; Легенды Paradox</span>
+        </div>
+        <div id="hofPublicList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;"></div>
       </div>
     </section>
 
@@ -933,12 +1001,18 @@
           $b("bCountCh").value = mod.counting_channel || "";
           $b("bTvHub").value = mod.tempvoice_hub || "";
           $b("bTvCat").value = mod.tempvoice_category || "";
+          $b("bMediaCh").value = mod.media_channel || "";
+          $b("bMediaEmojis").value = mod.media_emojis || "🔥,❤️";
+          $b("bMediaThreads").checked = mod.media_threads !== false;
           $b("bWelcomeCard").checked = !!mod.welcome_card;
           $b("bAppReview").value = mod.app_review_channel || "";
           $b("bAppRole").value = mod.app_accept_role || "";
           $b("bAppTitle").value = mod.app_title || "Заявка на ивент / в команду";
           $b("bServerIp").value = c.server_ip || "";
           if (c.server_ip) refreshMcStatus(c.server_ip);
+          hofItems = Array.isArray(c.hall_of_fame) ? c.hall_of_fame.map(x => ({ nick: x.nick || "", medal: x.medal || "🥇 MVP", event: x.event || "", date: x.date || "" })) : [];
+          renderHofEditor();
+          renderHofPublic(hofItems);
           const rl = c.rules || {};
           $b("bRulesCh").value = rl.channel_id || "";
           $b("bRulesColor").value = rl.color || "#6366f1";
@@ -1059,12 +1133,16 @@
             counting_channel: opt("bCountCh"),
             tempvoice_hub: opt("bTvHub"),
             tempvoice_category: opt("bTvCat"),
+            media_channel: opt("bMediaCh"),
+            media_emojis: ($b("bMediaEmojis").value || "🔥,❤️").trim(),
+            media_threads: $b("bMediaThreads").checked,
             welcome_card: $b("bWelcomeCard").checked,
             app_review_channel: opt("bAppReview"),
             app_accept_role: opt("bAppRole"),
             app_title: ($b("bAppTitle").value || "Заявка на ивент / в команду").trim().slice(0, 45),
           },
           server_ip: ($b("bServerIp").value || "").trim(),
+          hall_of_fame: hofItems.filter(x => (x.nick || "").trim().length > 0).slice(0, 24),
           rules: {
             channel_id: opt("bRulesCh"),
             color: $b("bRulesColor").value || "#6366f1",
@@ -1475,14 +1553,70 @@
           setTimeout(() => { copyIpBtn.textContent = "📋 Скопировать IP"; }, 1800);
         };
       }
-      // Подтягиваем публичный server_ip из bot_remote_config (если задан)
+      // Зал славы (редактор + публичное отображение)
+      let hofItems = [];
+      function renderHofPublic(items) {
+        const sec = document.getElementById("hallOfFameSection");
+        const box = document.getElementById("hofPublicList");
+        if (!sec || !box) return;
+        const list = Array.isArray(items) ? items.filter(x => x && x.nick) : [];
+        if (!list.length) { sec.style.display = "none"; return; }
+        sec.style.display = "block";
+        box.innerHTML = list.map(x => {
+          const nick = String(x.nick).replace(/</g, "&lt;");
+          const medal = String(x.medal || "🏆 Победитель").replace(/</g, "&lt;");
+          const ev = String(x.event || "Ивент Paradox").replace(/</g, "&lt;");
+          const dt = String(x.date || "").replace(/</g, "&lt;");
+          return '<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(7,10,19,0.72);border:1px solid rgba(250,204,21,0.22);">' +
+            '<img src="https://mc-heads.net/avatar/' + encodeURIComponent(x.nick) + '/48" width="44" height="44" style="border-radius:10px;image-rendering:pixelated;border:1px solid rgba(250,204,21,0.4);" onerror="this.src=\'paradox-icon.png\'">' +
+            '<div style="min-width:0;"><div style="font-size:14px;font-weight:800;color:#fff;">' + nick + '</div>' +
+            '<div style="font-size:12px;color:#fde047;font-weight:700;">' + medal + '</div>' +
+            '<div style="font-size:11.5px;color:#94a3b8;">' + ev + (dt ? ' · ' + dt : '') + '</div></div></div>';
+        }).join("");
+      }
+      function renderHofEditor() {
+        const box = $b("hofEditorList");
+        if (!box) return;
+        box.innerHTML = "";
+        if (!hofItems.length) {
+          box.innerHTML = '<div style="font-size:12.5px;color:#94a3b8;">Пока никого нет. Нажми «➕ Добавить победителя», затем «💾 Сохранить все настройки бота».</div>';
+          return;
+        }
+        hofItems.forEach((x, idx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "padding:10px;border-radius:10px;background:rgba(7,10,19,0.68);border:1px solid rgba(250,204,21,0.22);display:grid;grid-template-columns:1fr 1fr 1fr 110px auto;gap:8px;align-items:center;";
+          row.innerHTML =
+            '<input class="field h-nick" placeholder="Ник игрока" style="margin:0;">' +
+            '<input class="field h-medal" placeholder="🥇 MVP / Победитель" style="margin:0;">' +
+            '<input class="field h-ev" placeholder="Ивент (Захват точки #1)" style="margin:0;">' +
+            '<input class="field h-dt" placeholder="16.12.2026" style="margin:0;">' +
+            '<button type="button" class="btn-sm danger h-del" style="padding:6px 10px;">✕</button>';
+          const n = row.querySelector(".h-nick"), m = row.querySelector(".h-medal"), ev = row.querySelector(".h-ev"), dt = row.querySelector(".h-dt");
+          n.value = x.nick || ""; m.value = x.medal || ""; ev.value = x.event || ""; dt.value = x.date || "";
+          n.oninput = () => { x.nick = n.value; };
+          m.oninput = () => { x.medal = m.value; };
+          ev.oninput = () => { x.event = ev.value; };
+          dt.oninput = () => { x.date = dt.value; };
+          row.querySelector(".h-del").onclick = () => { hofItems.splice(idx, 1); renderHofEditor(); renderHofPublic(hofItems); };
+          box.appendChild(row);
+        });
+      }
+      if ($b("addHofBtn")) {
+        $b("addHofBtn").onclick = () => {
+          hofItems.push({ nick: "", medal: "🥇 MVP", event: "Захват точки", date: new Date().toLocaleDateString("ru-RU") });
+          renderHofEditor();
+        };
+      }
+
+      // Подтягиваем публичный server_ip и Зал славы из bot_remote_config (если задан)
       (async () => {
         try {
           const r = await fetch(SB_URL + "/rest/v1/bot_remote_config?id=eq.main&select=config", { headers: { apikey: SB_KEY } });
           if (r.ok) {
             const rows = await r.json();
-            const ip = rows && rows[0] && rows[0].config && rows[0].config.server_ip;
-            if (ip) refreshMcStatus(ip);
+            const cfg = rows && rows[0] && rows[0].config;
+            if (cfg && cfg.server_ip) refreshMcStatus(cfg.server_ip);
+            if (cfg && Array.isArray(cfg.hall_of_fame)) renderHofPublic(cfg.hall_of_fame);
           }
         } catch (_) {}
       })();
