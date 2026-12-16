@@ -493,6 +493,7 @@
             <button type="button" class="btn-sm" data-btab="rules">📜 Правила</button>
             <button type="button" class="btn-sm" data-btab="apps">📝 Заявки</button>
             <button type="button" class="btn-sm" data-btab="hof">🏆 Зал славы</button>
+            <button type="button" class="btn-sm" data-btab="gallery">📸 Галерея</button>
           </div>
 
           <!-- 1. Тикеты -->
@@ -573,6 +574,17 @@
             </div>
             <label class="cab-label">Запрещённые слова (через запятую)</label>
             <textarea class="field" id="bBannedWords" rows="2" placeholder="слово1, слово2, ..."></textarea>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:8px;">
+              <div><label class="cab-label">🍯 Канал-ловушка (Honeypot)</label><select class="field" id="bHoneypotCh" data-list="text"></select></div>
+              <div>
+                <label class="cab-label">Наказание в ловушке</label>
+                <select class="field" id="bHoneypotAct">
+                  <option value="kick">Кикнуть с сервера</option>
+                  <option value="ban">Забанить навсегда</option>
+                  <option value="timeout">Мут на 60 минут</option>
+                </select>
+              </div>
+            </div>
           </div>
 
           <!-- 5. Логи событий -->
@@ -646,6 +658,15 @@
               <button type="button" class="btn-sm primary" id="addHofBtn">➕ Добавить победителя</button>
             </div>
             <div id="hofEditorList" style="display:grid;gap:8px;"></div>
+          </div>
+
+          <!-- 10. Галерея скриншотов -->
+          <div class="bot-tab-pane" data-bpane="gallery" style="display:none;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+              <span style="font-size:13px;color:#cbd5e1;">Лучшие скриншоты с ивентов — отображаются в блоке «📸 Галерея» с полноэкранным просмотром.</span>
+              <button type="button" class="btn-sm primary" id="addGalBtn">➕ Добавить скриншот</button>
+            </div>
+            <div id="galEditorList" style="display:grid;gap:8px;"></div>
           </div>
 
           <div class="cab-actions" style="margin-top:14px;">
@@ -725,6 +746,23 @@
         <div id="hofPublicList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;"></div>
       </div>
     </section>
+
+    <section id="gallerySection" style="display:none;margin-top:26px;">
+      <div class="card" style="padding:24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <h3 style="margin:0;font-size:18px;">📸 Галерея ивентов Paradox</h3>
+          <span class="mod-tag">Нажми на кадр, чтобы увеличить</span>
+        </div>
+        <div id="galPublicGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;"></div>
+      </div>
+    </section>
+
+    <div class="modal-bg" id="lightboxModal" style="z-index:200;">
+      <div style="position:relative;max-width:92vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:10px;">
+        <img id="lightboxImg" src="" alt="" style="max-width:92vw;max-height:80vh;border-radius:14px;border:1px solid rgba(148,163,214,0.35);box-shadow:0 20px 60px rgba(0,0,0,0.8);">
+        <div id="lightboxCap" style="color:#e2e8f0;font-size:14px;font-weight:600;text-align:center;"></div>
+      </div>
+    </div>
 
     <section id="newsSection" style="margin-top:26px;">
       <div class="card" style="padding:24px;">
@@ -988,6 +1026,8 @@
           $b("bSpamThr").value = mod.spam_threshold ?? 5;
           $b("bSpamWin").value = mod.spam_window ?? 5;
           $b("bBannedWords").value = Array.isArray(mod.banned_words) ? mod.banned_words.join(", ") : "";
+          $b("bHoneypotCh").value = mod.honeypot_channel || "";
+          $b("bHoneypotAct").value = mod.honeypot_action || "kick";
           $b("bLogMod").value = mod.log_mod || "";
           $b("bLogMsg").value = mod.log_messages || "";
           $b("bLogMem").value = mod.log_members || "";
@@ -1013,6 +1053,9 @@
           hofItems = Array.isArray(c.hall_of_fame) ? c.hall_of_fame.map(x => ({ nick: x.nick || "", medal: x.medal || "🥇 MVP", event: x.event || "", date: x.date || "" })) : [];
           renderHofEditor();
           renderHofPublic(hofItems);
+          galItems = Array.isArray(c.gallery) ? c.gallery.map(x => ({ url: x.url || "", caption: x.caption || "" })) : [];
+          renderGalEditor();
+          renderGalPublic(galItems);
           const rl = c.rules || {};
           $b("bRulesCh").value = rl.channel_id || "";
           $b("bRulesColor").value = rl.color || "#6366f1";
@@ -1126,6 +1169,8 @@
             block_invites: $b("bBlockInvites").checked,
             block_links: $b("bBlockLinks").checked,
             banned_words: $b("bBannedWords").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean),
+            honeypot_channel: opt("bHoneypotCh"),
+            honeypot_action: $b("bHoneypotAct").value || "kick",
             suggestions_channel: opt("bSuggCh"),
             starboard_channel: opt("bStarCh"),
             starboard_emoji: $b("bStarEmoji").value.trim() || "⭐",
@@ -1143,6 +1188,7 @@
           },
           server_ip: ($b("bServerIp").value || "").trim(),
           hall_of_fame: hofItems.filter(x => (x.nick || "").trim().length > 0).slice(0, 24),
+          gallery: galItems.filter(x => /^https?:\/\//i.test((x.url || "").trim())).slice(0, 24),
           rules: {
             channel_id: opt("bRulesCh"),
             color: $b("bRulesColor").value || "#6366f1",
@@ -1608,7 +1654,63 @@
         };
       }
 
-      // Подтягиваем публичный server_ip и Зал славы из bot_remote_config (если задан)
+      // Галерея скриншотов (редактор + Lightbox)
+      let galItems = [];
+      function renderGalPublic(items) {
+        const sec = document.getElementById("gallerySection");
+        const grid = document.getElementById("galPublicGrid");
+        if (!sec || !grid) return;
+        const list = Array.isArray(items) ? items.filter(x => x && /^https?:\/\//i.test(x.url || "")) : [];
+        if (!list.length) { sec.style.display = "none"; return; }
+        sec.style.display = "block";
+        grid.innerHTML = "";
+        list.forEach(x => {
+          const card = document.createElement("div");
+          card.style.cssText = "cursor:pointer;border-radius:14px;overflow:hidden;background:rgba(7,10,19,0.72);border:1px solid rgba(148,163,214,0.2);transition:transform .15s;";
+          card.onmouseenter = () => { card.style.transform = "translateY(-2px)"; };
+          card.onmouseleave = () => { card.style.transform = ""; };
+          card.innerHTML =
+            '<img src="' + String(x.url).replace(/"/g, "&quot;") + '" alt="" style="width:100%;height:145px;object-fit:cover;display:block;">' +
+            (x.caption ? '<div style="padding:8px 10px;font-size:12px;color:#cbd5e1;">' + String(x.caption).replace(/</g, "&lt;") + '</div>' : '');
+          card.onclick = () => {
+            document.getElementById("lightboxImg").src = x.url;
+            document.getElementById("lightboxCap").textContent = x.caption || "";
+            document.getElementById("lightboxModal").classList.add("open");
+          };
+          grid.appendChild(card);
+        });
+      }
+      function renderGalEditor() {
+        const box = $b("galEditorList");
+        if (!box) return;
+        box.innerHTML = "";
+        if (!galItems.length) {
+          box.innerHTML = '<div style="font-size:12.5px;color:#94a3b8;">Скриншотов пока нет. Нажми «➕ Добавить скриншот», затем «💾 Сохранить все настройки бота».</div>';
+          return;
+        }
+        galItems.forEach((x, idx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "padding:10px;border-radius:10px;background:rgba(7,10,19,0.68);border:1px solid rgba(148,163,214,0.2);display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;align-items:center;";
+          row.innerHTML =
+            '<input class="field g-url" placeholder="https://... (ссылка на скриншот)" style="margin:0;">' +
+            '<input class="field g-cap" placeholder="Подпись (необязательно)" style="margin:0;">' +
+            '<button type="button" class="btn-sm danger g-del" style="padding:6px 10px;">✕</button>';
+          const u = row.querySelector(".g-url"), c = row.querySelector(".g-cap");
+          u.value = x.url || ""; c.value = x.caption || "";
+          u.oninput = () => { x.url = u.value; };
+          c.oninput = () => { x.caption = c.value; };
+          row.querySelector(".g-del").onclick = () => { galItems.splice(idx, 1); renderGalEditor(); renderGalPublic(galItems); };
+          box.appendChild(row);
+        });
+      }
+      if ($b("addGalBtn")) {
+        $b("addGalBtn").onclick = () => {
+          galItems.push({ url: "", caption: "" });
+          renderGalEditor();
+        };
+      }
+
+      // Подтягиваем публичный server_ip, Зал славы и Галерею из bot_remote_config (если задан)
       (async () => {
         try {
           const r = await fetch(SB_URL + "/rest/v1/bot_remote_config?id=eq.main&select=config", { headers: { apikey: SB_KEY } });
@@ -1617,6 +1719,7 @@
             const cfg = rows && rows[0] && rows[0].config;
             if (cfg && cfg.server_ip) refreshMcStatus(cfg.server_ip);
             if (cfg && Array.isArray(cfg.hall_of_fame)) renderHofPublic(cfg.hall_of_fame);
+            if (cfg && Array.isArray(cfg.gallery)) renderGalPublic(cfg.gallery);
           }
         } catch (_) {}
       })();
