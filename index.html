@@ -477,44 +477,112 @@
         <div id="botControlBlock" style="margin-top:20px;padding-top:18px;border-top:1px solid rgba(192,132,252,0.28);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
             <h4 style="margin:0;font-size:15px;color:#7dd3fc;">🤖 Настройка Discord-бота Paradox</h4>
-            <button type="button" class="btn-sm" id="botReloadCfgBtn">↻ Загрузить</button>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
-            <div>
-              <label class="cab-label">ID сервера (Guild ID)</label>
-              <input class="field" id="botGuildId" placeholder="Например: 123456789012345678">
-            </div>
-            <div>
-              <label class="cab-label">ID канала новостей (для сайта)</label>
-              <input class="field" id="botNewsChannel" placeholder="ID текстового канала">
-            </div>
-            <div>
-              <label class="cab-label">ID канала приветствий</label>
-              <input class="field" id="botWelcomeChannel" placeholder="Оставь пустым, чтобы выкл">
-            </div>
-            <div>
-              <label class="cab-label">ID автороли новым участникам</label>
-              <input class="field" id="botAutoRole" placeholder="ID роли при входе">
-            </div>
-            <div>
-              <label class="cab-label">ID категории тикетов</label>
-              <input class="field" id="botTicketCat" placeholder="ID категории">
-            </div>
-            <div>
-              <label class="cab-label">ID роли поддержки тикетов</label>
-              <input class="field" id="botTicketRole" placeholder="ID роли саппорта">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input class="field" id="botGuildId" placeholder="ID сервера (Guild ID)" style="margin:0;padding:7px 10px;width:210px;font-size:12.5px;">
+              <button type="button" class="btn-sm" id="botReloadCfgBtn">↻ Загрузить</button>
             </div>
           </div>
-          <label class="cab-label">Текст приветствия (можно использовать {user})</label>
-          <input class="field" id="botWelcomeText" placeholder="Добро пожаловать на Paradox, {user}!">
-          <div style="display:flex;flex-wrap:wrap;gap:14px;margin:6px 0 12px;font-size:13px;color:#cbd5e1;">
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="botModLinks"> Анти-ссылки</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="botModSpam"> Анти-спам</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="botModCaps"> Анти-капс</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="botTicketsOn" checked> Тикеты включены</label>
+
+          <div id="botSubTabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+            <button type="button" class="btn-sm primary" data-btab="tickets">🎫 Тикеты</button>
+            <button type="button" class="btn-sm" data-btab="welcome">👋 Приветствие</button>
+            <button type="button" class="btn-sm" data-btab="roles">🎭 Роли</button>
+            <button type="button" class="btn-sm" data-btab="automod">🛡️ Автомодерация</button>
+            <button type="button" class="btn-sm" data-btab="logs">📋 Логи событий</button>
+            <button type="button" class="btn-sm" data-btab="community">🧩 Комьюнити</button>
           </div>
-          <div class="cab-actions">
-            <button type="button" class="btn-sm primary" id="botSaveCfgBtn">Сохранить настройки бота</button>
+
+          <!-- 1. Тикеты -->
+          <div class="bot-tab-pane" data-bpane="tickets">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+              <div><label class="cab-label">Категория тикетов (ID)</label><input class="field" id="bTicketCat" placeholder="ID категории"></div>
+              <div><label class="cab-label">Роль поддержки (ID)</label><input class="field" id="bTicketRole" placeholder="ID роли"></div>
+              <div><label class="cab-label">Лог-канал тикетов (ID)</label><input class="field" id="bTicketLog" placeholder="ID канала"></div>
+              <div><label class="cab-label">Задержка удаления (сек)</label><input class="field" id="bCloseDelay" type="number" min="0" max="3600" value="5"></div>
+              <div><label class="cab-label">Макс. тикетов на игрока (0 = ∞)</label><input class="field" id="bMaxOpen" type="number" min="0" max="100" value="1"></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 4px;font-size:12.5px;color:#cbd5e1;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bTrEnabled" checked> Транскрипты</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bTrHtml" checked> HTML формат</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bSendLog" checked> Отправлять в лог</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bSendDm" checked> Копию в ЛС</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bIncBots"> Сообщения ботов</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bIncEmbeds" checked> Эмбеды</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bIncAttach" checked> Вложения</label>
+            </div>
+          </div>
+
+          <!-- 2. Приветствие -->
+          <div class="bot-tab-pane" data-bpane="welcome" style="display:none;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+              <div><label class="cab-label">Канал приветствий (ID)</label><input class="field" id="bWelcomeCh" placeholder="Пусто — выключено"></div>
+            </div>
+            <label class="cab-label">Текст приветствия (переменная {user})</label>
+            <textarea class="field" id="bWelcomeTxt" rows="3" placeholder="Добро пожаловать на Paradox, {user}!"></textarea>
+          </div>
+
+          <!-- 3. Роли -->
+          <div class="bot-tab-pane" data-bpane="roles" style="display:none;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+              <div><label class="cab-label">Авто-роль при входе (ID роли)</label><input class="field" id="bAutoRole" placeholder="Пусто — выключено"></div>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#cbd5e1;margin-top:4px;">
+              <input type="checkbox" id="bAutoRoleBots"> Выдавать авто-роль также ботам
+            </label>
+          </div>
+
+          <!-- 4. Автомодерация -->
+          <div class="bot-tab-pane" data-bpane="automod" style="display:none;">
+            <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:13px;color:#cbd5e1;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bAmEnabled"> Автомод включён</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bAmDryRun"> Только тест (без наказаний)</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bBlockInvites"> Блок инвайтов Discord</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bBlockLinks"> Блок ссылок</label>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+              <div>
+                <label class="cab-label">Действие</label>
+                <select class="field" id="bAmAction">
+                  <option value="delete">Удалить сообщение</option>
+                  <option value="timeout">Удалить + Мут</option>
+                  <option value="warn">Предупреждение</option>
+                </select>
+              </div>
+              <div><label class="cab-label">Мут (минут)</label><input class="field" id="bAmTimeout" type="number" min="1" max="10080" value="10"></div>
+              <div><label class="cab-label">Спам: сообщений (&gt; N)</label><input class="field" id="bSpamThr" type="number" min="0" max="100" value="5"></div>
+              <div><label class="cab-label">Спам: за секунд</label><input class="field" id="bSpamWin" type="number" min="1" max="3600" value="5"></div>
+            </div>
+            <label class="cab-label">Запрещённые слова (через запятую)</label>
+            <textarea class="field" id="bBannedWords" rows="2" placeholder="слово1, слово2, ..."></textarea>
+          </div>
+
+          <!-- 5. Логи событий -->
+          <div class="bot-tab-pane" data-bpane="logs" style="display:none;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+              <div><label class="cab-label">Лог модерации (ID канала)</label><input class="field" id="bLogMod" placeholder="Пусто — выкл"></div>
+              <div><label class="cab-label">Лог сообщений (ID канала)</label><input class="field" id="bLogMsg" placeholder="Пусто — выкл"></div>
+              <div><label class="cab-label">Лог участников (ID канала)</label><input class="field" id="bLogMem" placeholder="Пусто — выкл"></div>
+              <div><label class="cab-label">Лог голосовых (ID канала)</label><input class="field" id="bLogVoice" placeholder="Пусто — выкл"></div>
+              <div><label class="cab-label">Канал алертов (ID канала)</label><input class="field" id="bAlertCh" placeholder="Пусто — выкл"></div>
+            </div>
+          </div>
+
+          <!-- 6. Комьюнити -->
+          <div class="bot-tab-pane" data-bpane="community" style="display:none;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+              <div><label class="cab-label">Канал новостей для сайта (ID)</label><input class="field" id="bNewsCh" placeholder="ID канала новостей"></div>
+              <div><label class="cab-label">Предложения / идеи (ID)</label><input class="field" id="bSuggCh" placeholder="Пусто — выкл"></div>
+              <div><label class="cab-label">Starboard канал (ID)</label><input class="field" id="bStarCh" placeholder="Пусто — выкл"></div>
+              <div><label class="cab-label">Starboard эмодзи</label><input class="field" id="bStarEmoji" value="⭐"></div>
+              <div><label class="cab-label">Starboard порог реакций</label><input class="field" id="bStarThr" type="number" min="1" max="50" value="3"></div>
+              <div><label class="cab-label">Считалка / Counting (ID)</label><input class="field" id="bCountCh" placeholder="Пусто — выкл"></div>
+              <div><label class="cab-label">Приватные войсы · Хаб (ID)</label><input class="field" id="bTvHub" placeholder="ID войс-канала"></div>
+              <div><label class="cab-label">Приватные войсы · Категория (ID)</label><input class="field" id="bTvCat" placeholder="ID категории"></div>
+            </div>
+          </div>
+
+          <div class="cab-actions" style="margin-top:14px;">
+            <button type="button" class="btn-sm primary" id="botSaveCfgBtn">💾 Сохранить все настройки бота</button>
           </div>
           <div id="botCfgStatus" class="status-msg"></div>
         </div>
@@ -728,9 +796,20 @@
         if (isAdminUser(u)) loadBotConfig();
       }
 
+      // Переключение 6 вкладок бота на сайте
+      document.querySelectorAll("#botSubTabs [data-btab]").forEach(btn => {
+        btn.onclick = () => {
+          const tab = btn.dataset.btab;
+          document.querySelectorAll("#botSubTabs [data-btab]").forEach(b => b.classList.toggle("primary", b === btn));
+          document.querySelectorAll(".bot-tab-pane").forEach(p => { p.style.display = p.dataset.bpane === tab ? "block" : "none"; });
+        };
+      });
+
+      const $b = (id) => document.getElementById(id);
+
       async function loadBotConfig() {
         if (!session || !isAdminUser(session.user)) return;
-        const st = document.getElementById("botCfgStatus");
+        const st = $b("botCfgStatus");
         try {
           const r = await fetch(SB_URL + "/rest/v1/bot_remote_config?id=eq.main&select=config", {
             headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token }
@@ -738,38 +817,101 @@
           if (!r.ok) return;
           const rows = await r.json();
           const c = (rows && rows[0] && rows[0].config) || {};
-          document.getElementById("botGuildId").value = c.guild_id || "";
-          document.getElementById("botNewsChannel").value = c.news_channel_id || "";
-          document.getElementById("botWelcomeChannel").value = c.welcome_channel || "";
-          document.getElementById("botAutoRole").value = c.auto_role || "";
-          document.getElementById("botTicketCat").value = c.ticket_category || "";
-          document.getElementById("botTicketRole").value = c.ticket_role || "";
-          document.getElementById("botWelcomeText").value = c.welcome_text || "";
-          document.getElementById("botModLinks").checked = !!c.mod_links;
-          document.getElementById("botModSpam").checked = !!c.mod_spam;
-          document.getElementById("botModCaps").checked = !!c.mod_caps;
-          document.getElementById("botTicketsOn").checked = c.tickets_enabled !== false;
+          const beh = c.behaviour || {};
+          const mod = c.modules || {};
+          $b("botGuildId").value = c.guild_id || "";
+          $b("bTicketCat").value = c.ticket_category || "";
+          $b("bTicketRole").value = c.ticket_role || "";
+          $b("bTicketLog").value = c.ticket_log || "";
+          $b("bCloseDelay").value = beh.close_delay ?? 5;
+          $b("bMaxOpen").value = beh.max_open_per_user ?? 1;
+          $b("bTrEnabled").checked = beh.transcript_enabled !== false;
+          $b("bTrHtml").checked = beh.transcript_html !== false;
+          $b("bSendLog").checked = beh.send_to_log !== false;
+          $b("bSendDm").checked = beh.send_to_dm !== false;
+          $b("bIncBots").checked = !!beh.include_bots;
+          $b("bIncEmbeds").checked = beh.include_embeds !== false;
+          $b("bIncAttach").checked = beh.include_attachments !== false;
+          $b("bWelcomeCh").value = c.welcome_channel || "";
+          $b("bWelcomeTxt").value = c.welcome_text || "";
+          $b("bAutoRole").value = mod.auto_role || "";
+          $b("bAutoRoleBots").checked = !!mod.auto_role_bots;
+          $b("bAmEnabled").checked = !!mod.automod_enabled;
+          $b("bAmDryRun").checked = !!mod.automod_dry_run;
+          $b("bBlockInvites").checked = !!mod.block_invites;
+          $b("bBlockLinks").checked = !!mod.block_links;
+          $b("bAmAction").value = mod.automod_action || "delete";
+          $b("bAmTimeout").value = mod.automod_timeout_minutes ?? 10;
+          $b("bSpamThr").value = mod.spam_threshold ?? 5;
+          $b("bSpamWin").value = mod.spam_window ?? 5;
+          $b("bBannedWords").value = Array.isArray(mod.banned_words) ? mod.banned_words.join(", ") : "";
+          $b("bLogMod").value = mod.log_mod || "";
+          $b("bLogMsg").value = mod.log_messages || "";
+          $b("bLogMem").value = mod.log_members || "";
+          $b("bLogVoice").value = mod.log_voice || "";
+          $b("bAlertCh").value = mod.alert_channel || "";
+          $b("bNewsCh").value = c.news_channel_id || "";
+          $b("bSuggCh").value = mod.suggestions_channel || "";
+          $b("bStarCh").value = mod.starboard_channel || "";
+          $b("bStarEmoji").value = mod.starboard_emoji || "⭐";
+          $b("bStarThr").value = mod.starboard_threshold ?? 3;
+          $b("bCountCh").value = mod.counting_channel || "";
+          $b("bTvHub").value = mod.tempvoice_hub || "";
+          $b("bTvCat").value = mod.tempvoice_category || "";
           if (st) { st.className = "status-msg"; st.textContent = ""; }
         } catch (_) {}
       }
 
-      document.getElementById("botReloadCfgBtn").onclick = loadBotConfig;
-      document.getElementById("botSaveCfgBtn").onclick = async () => {
+      $b("botReloadCfgBtn").onclick = loadBotConfig;
+      $b("botSaveCfgBtn").onclick = async () => {
         if (!session || !isAdminUser(session.user)) return;
-        const st = document.getElementById("botCfgStatus");
-        st.className = "status-msg"; st.textContent = "Сохраняю настройки бота…";
+        const st = $b("botCfgStatus");
+        st.className = "status-msg"; st.textContent = "Сохраняю все настройки бота…";
+        const opt = (id) => { const v = $b(id).value.trim(); return v || null; };
         const config = {
-          guild_id: document.getElementById("botGuildId").value.trim(),
-          news_channel_id: document.getElementById("botNewsChannel").value.trim(),
-          welcome_channel: document.getElementById("botWelcomeChannel").value.trim(),
-          auto_role: document.getElementById("botAutoRole").value.trim(),
-          ticket_category: document.getElementById("botTicketCat").value.trim(),
-          ticket_role: document.getElementById("botTicketRole").value.trim(),
-          welcome_text: document.getElementById("botWelcomeText").value.trim(),
-          mod_links: document.getElementById("botModLinks").checked,
-          mod_spam: document.getElementById("botModSpam").checked,
-          mod_caps: document.getElementById("botModCaps").checked,
-          tickets_enabled: document.getElementById("botTicketsOn").checked,
+          guild_id: $b("botGuildId").value.trim(),
+          news_channel_id: opt("bNewsCh"),
+          ticket_category: opt("bTicketCat"),
+          ticket_role: opt("bTicketRole"),
+          ticket_log: opt("bTicketLog"),
+          welcome_channel: opt("bWelcomeCh"),
+          welcome_text: $b("bWelcomeTxt").value,
+          behaviour: {
+            transcript_enabled: $b("bTrEnabled").checked,
+            transcript_html: $b("bTrHtml").checked,
+            send_to_log: $b("bSendLog").checked,
+            send_to_dm: $b("bSendDm").checked,
+            include_bots: $b("bIncBots").checked,
+            include_embeds: $b("bIncEmbeds").checked,
+            include_attachments: $b("bIncAttach").checked,
+            close_delay: parseInt($b("bCloseDelay").value, 10) || 5,
+            max_open_per_user: parseInt($b("bMaxOpen").value, 10) || 0,
+          },
+          modules: {
+            auto_role: opt("bAutoRole"),
+            auto_role_bots: $b("bAutoRoleBots").checked,
+            log_mod: opt("bLogMod"),
+            log_messages: opt("bLogMsg"),
+            log_members: opt("bLogMem"),
+            log_voice: opt("bLogVoice"),
+            alert_channel: opt("bAlertCh"),
+            automod_enabled: $b("bAmEnabled").checked,
+            automod_dry_run: $b("bAmDryRun").checked,
+            automod_action: $b("bAmAction").value || "delete",
+            automod_timeout_minutes: parseInt($b("bAmTimeout").value, 10) || 10,
+            spam_threshold: parseInt($b("bSpamThr").value, 10) || 5,
+            spam_window: parseInt($b("bSpamWin").value, 10) || 5,
+            block_invites: $b("bBlockInvites").checked,
+            block_links: $b("bBlockLinks").checked,
+            banned_words: $b("bBannedWords").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean),
+            suggestions_channel: opt("bSuggCh"),
+            starboard_channel: opt("bStarCh"),
+            starboard_emoji: $b("bStarEmoji").value.trim() || "⭐",
+            starboard_threshold: parseInt($b("bStarThr").value, 10) || 3,
+            counting_channel: opt("bCountCh"),
+            tempvoice_hub: opt("bTvHub"),
+            tempvoice_category: opt("bTvCat"),
+          }
         };
         try {
           const r = await fetch(SB_URL + "/rest/v1/bot_remote_config", {
@@ -784,7 +926,7 @@
           });
           if (r.ok) {
             st.className = "status-msg ok";
-            st.textContent = "Настройки бота сохранены в облаке!";
+            st.textContent = "Все настройки бота сохранены в Supabase!";
           } else {
             st.className = "status-msg err";
             st.textContent = "Выполни SQL для таблицы bot_remote_config в Supabase.";
