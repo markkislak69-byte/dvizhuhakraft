@@ -510,6 +510,19 @@
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bIncEmbeds" checked> Эмбеды</label>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bIncAttach" checked> Вложения</label>
             </div>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(148,163,214,0.18);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#e2e8f0;">
+                  <input type="checkbox" id="bFormEnabled" checked> 📝 Анкета (всплывающая форма) перед созданием тикета
+                </label>
+                <button type="button" class="btn-sm" id="bAddFormFieldBtn">➕ Добавить вопрос</button>
+              </div>
+              <div style="margin-bottom:10px;">
+                <label class="cab-label">Заголовок формы (до 45 символов)</label>
+                <input class="field" id="bFormTitle" maxlength="45" value="Создание тикета" placeholder="Создание тикета">
+              </div>
+              <div id="bFormFieldsList" style="display:grid;gap:8px;"></div>
+            </div>
           </div>
 
           <!-- 2. Приветствие -->
@@ -832,6 +845,12 @@
           $b("bIncBots").checked = !!beh.include_bots;
           $b("bIncEmbeds").checked = beh.include_embeds !== false;
           $b("bIncAttach").checked = beh.include_attachments !== false;
+          $b("bFormEnabled").checked = beh.form_enabled !== false;
+          $b("bFormTitle").value = beh.form_title || "Создание тикета";
+          siteFormFields = Array.isArray(beh.form_fields)
+            ? beh.form_fields.map(f => ({ label: f.label || "", placeholder: f.placeholder || "", style: f.style === "paragraph" ? "paragraph" : "short", required: f.required !== false }))
+            : DEFAULT_SITE_FORM_FIELDS.map(f => ({ ...f }));
+          renderSiteFormFields();
           $b("bWelcomeCh").value = c.welcome_channel || "";
           $b("bWelcomeTxt").value = c.welcome_text || "";
           $b("bAutoRole").value = mod.auto_role || "";
@@ -862,6 +881,53 @@
         } catch (_) {}
       }
 
+      const DEFAULT_SITE_FORM_FIELDS = [
+        { label: "Ваш игровой ник", placeholder: "Например: Steve", style: "short", required: true },
+        { label: "Тема обращения", placeholder: "Жалоба / Баг / Вопрос / Помощь", style: "short", required: true },
+        { label: "Подробное описание", placeholder: "Опишите ситуацию максимально подробно...", style: "paragraph", required: true }
+      ];
+      let siteFormFields = DEFAULT_SITE_FORM_FIELDS.map(f => ({ ...f }));
+      function renderSiteFormFields() {
+        const box = $b("bFormFieldsList");
+        if (!box) return;
+        box.innerHTML = "";
+        siteFormFields.forEach((f, idx) => {
+          const row = document.createElement("div");
+          row.style.cssText = "padding:10px;border-radius:10px;background:rgba(7,10,19,0.68);border:1px solid rgba(148,163,214,0.18);display:grid;gap:8px;";
+          row.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<b style="font-size:12px;color:#7dd3fc;">Вопрос #' + (idx + 1) + '</b>' +
+              '<button type="button" class="btn-sm danger bff-del" style="padding:3px 8px;font-size:11px;">✕</button>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">' +
+              '<input class="field bff-lbl" maxlength="45" placeholder="Вопрос (до 45 симв.)" style="margin:0;">' +
+              '<input class="field bff-ph" maxlength="100" placeholder="Подсказка (необязательно)" style="margin:0;">' +
+              '<select class="field bff-st" style="margin:0;"><option value="short">Короткая строка</option><option value="paragraph">Большой текст</option></select>' +
+            '</div>' +
+            '<label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;cursor:pointer;">' +
+              '<input type="checkbox" class="bff-req"> Обязательный вопрос' +
+            '</label>';
+          const lbl = row.querySelector(".bff-lbl"), ph = row.querySelector(".bff-ph"), st = row.querySelector(".bff-st"), req = row.querySelector(".bff-req");
+          lbl.value = f.label || ""; ph.value = f.placeholder || ""; st.value = f.style === "paragraph" ? "paragraph" : "short"; req.checked = f.required !== false;
+          lbl.oninput = () => { f.label = lbl.value; };
+          ph.oninput = () => { f.placeholder = ph.value; };
+          st.onchange = () => { f.style = st.value; };
+          req.onchange = () => { f.required = req.checked; };
+          row.querySelector(".bff-del").onclick = () => { siteFormFields.splice(idx, 1); renderSiteFormFields(); };
+          box.appendChild(row);
+        });
+        const addBtn = $b("bAddFormFieldBtn");
+        if (addBtn) addBtn.disabled = siteFormFields.length >= 5;
+      }
+      if ($b("bAddFormFieldBtn")) {
+        $b("bAddFormFieldBtn").onclick = () => {
+          if (siteFormFields.length >= 5) return;
+          siteFormFields.push({ label: "", placeholder: "", style: "short", required: true });
+          renderSiteFormFields();
+        };
+      }
+      renderSiteFormFields();
+
       $b("botReloadCfgBtn").onclick = loadBotConfig;
       $b("botSaveCfgBtn").onclick = async () => {
         if (!session || !isAdminUser(session.user)) return;
@@ -886,6 +952,12 @@
             include_attachments: $b("bIncAttach").checked,
             close_delay: parseInt($b("bCloseDelay").value, 10) || 5,
             max_open_per_user: parseInt($b("bMaxOpen").value, 10) || 0,
+            form_enabled: $b("bFormEnabled").checked,
+            form_title: ($b("bFormTitle").value || "Создание тикета").trim().slice(0, 45),
+            form_fields: siteFormFields
+              .map(f => ({ label: (f.label || "").trim().slice(0, 45), placeholder: (f.placeholder || "").trim().slice(0, 100), style: f.style === "paragraph" ? "paragraph" : "short", required: !!f.required }))
+              .filter(f => f.label.length > 0)
+              .slice(0, 5),
           },
           modules: {
             auto_role: opt("bAutoRole"),
