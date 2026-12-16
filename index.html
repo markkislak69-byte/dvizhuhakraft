@@ -445,6 +445,29 @@
       </div>
     </section>
 
+    <section id="adminPanelSection" style="display:none;margin-top:26px;">
+      <div class="card" style="padding:24px;border-color:rgba(168,85,247,0.45);background:linear-gradient(135deg,rgba(88,28,135,0.22),rgba(13,20,38,0.88));">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <h3 style="margin:0;font-size:18px;color:#e9d5ff;">Админ-панель · Все сборки Paradox</h3>
+          <span class="mod-tag" style="border-color:rgba(192,132,252,0.55);color:#e9d5ff;">ADMIN ACCESS</span>
+        </div>
+        <div class="dl-grid">
+          <a class="btn btn-primary" style="padding:11px 18px;font-size:13.5px;" href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases/latest/download/Paradox.Launcher.Admin_1.0.1_aarch64.dmg">
+            <div>macOS Admin (ARM)<small>С модами и логами</small></div>
+          </a>
+          <a class="btn btn-secondary" style="padding:11px 18px;font-size:13.5px;" href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases/latest/download/Paradox.Launcher.Admin_1.0.1_x64-setup.exe">
+            <div>Windows Admin (.exe)<small>С модами и логами</small></div>
+          </a>
+          <a class="btn btn-secondary" style="padding:11px 18px;font-size:13.5px;" href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases/latest/download/Paradox.Launcher.Meow_1.0.0_x64.dmg">
+            <div>Paradox Meow (Intel)<small>Спецсборка x86_64</small></div>
+          </a>
+          <a class="btn btn-secondary" style="padding:11px 18px;font-size:13.5px;" href="https://github.com/pdxparadoxlau/pdxparadoxlau.github.io/releases" target="_blank" rel="noopener">
+            <div>Все релизы GitHub<small>Архив и манифесты</small></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <section id="newsSection" style="margin-top:26px;">
       <div class="card" style="padding:24px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
@@ -600,8 +623,17 @@
         img.src = dataUrl;
       }
 
+      function isAdminUser(u) {
+        if (!u) return false;
+        const email = String(u.email || "").toLowerCase();
+        const role = String((u.app_metadata && u.app_metadata.role) || (u.user_metadata && u.user_metadata.role) || "").toLowerCase();
+        return email === "markkislak69@gmail.com" || role === "admin" || role === "owner";
+      }
+
       function renderHeader() {
         const btn = document.getElementById("headerAccountBtn");
+        const admSec = document.getElementById("adminPanelSection");
+        if (admSec) admSec.style.display = (session && isAdminUser(session.user)) ? "block" : "none";
         if (session && session.user) {
           const nick = userNick(session.user);
           const ava = userAvatar(session.user);
