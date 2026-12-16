@@ -1,79 +1,255 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Скачать лаунчер</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paradox Launcher — Захват точки · Minecraft 1.20.1</title>
+  <link rel="icon" type="image/png" href="paradox-icon.png" />
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; } 
-    <script>
-  // Определяем файл в зависимости от системы
-  let fileName;
-
-  if (process.platform === 'darwin') {
-    // macOS: проверяем, реальный ли это Apple Silicon
-    // (даже если приложение запущено через Rosetta)
-    try {
-      const { execSync } = require('child_process');
-      const isArm = execSync('sysctl -n hw.optional.arm64').toString().trim() === '1';
-      fileName = isArm ? 'Launcher-mac-arm64.dmg' : 'Launcher-mac-x64.dmg';
-    } catch {
-      fileName = 'Launcher-mac.dmg';
+    :root {
+      --g1: #38bdf8;
+      --g2: #3b82f6;
+      --g3: #a855f7;
+      --bg: #070a13;
+      --card: rgba(15, 22, 40, 0.78);
+      --border: rgba(148, 163, 214, 0.18);
     }
-  } else if (process.platform === 'win32') {
-    fileName = 'Launcher.exe';
-  } else if (process.platform === 'linux') {
-    fileName = 'Launcher-linux.AppImage';
-  } else {
-    fileName = 'Launcher.exe'; // запасной вариант
-  }
-
-  // Подставляем ссылку на кнопку (название id поменяй на своё)
-  const btn = document.getElementById('download-btn');
-  if (btn) {
-    btn.href =  + fileName;https://markkislak69-byte.github.io/dvizhuhakraft/
-  }
-</script>
+    * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
-      background: #0f0f1a;
-      color: #fff;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(168, 85, 247, 0.22), transparent 44%),
+        radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.18), transparent 48%),
+        var(--bg);
+      color: #f1f5f9;
       min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
       display: flex;
       align-items: center;
-      justify-content: center;
-      text-align: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .brand strong {
+      font-size: 17px;
+      letter-spacing: 0.8px;
+    }
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      letter-spacing: 1.4px;
+    }
+    .discord-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #5865F2;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .discord-top:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(88, 101, 242, 0.45);
+    }
+    .hero {
+      margin-top: 28px;
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(10, 15, 30, 0.86), rgba(10, 15, 30, 0.64)), url("capture.jpg") center/cover no-repeat;
+      padding: 56px 40px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.24));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.5px;
+    }
+    h1 span {
+      background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .lead {
+      max-width: 600px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin: 0 0 28px;
+    }
+    .dl-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      color: #fff;
+      transition: transform .16s, box-shadow .16s, filter .16s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+      box-shadow: 0 10px 28px rgba(59, 130, 246, 0.4);
+    }
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 214, 0.3);
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .btn small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+    .features {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
     }
     .card {
-      background: #1a1a2e;
-      padding: 50px;
-      border-radius: 20px;
-      max-width: 480px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
     }
-    h1 { font-size: 28px; margin-bottom: 10px; color: #e94560; }
-    p { color: #aaa; margin-bottom: 30px; line-height: 1.5; }
-    .btn {
-      display: inline-block;
-      background: #e94560;
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
       color: #fff;
-      text-decoration: none;
-      padding: 15px 40px;
-      border-radius: 10px;
-      font-size: 18px;
-      font-weight: bold;
-      transition: 0.3s;
     }
-    .btn:hover { background: #ff5c78; transform: scale(1.05); }
-    .version { margin-top: 20px; font-size: 14px; color: #555; }
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #94a3b8;
+    }
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+    }
+    footer a { color: #7dd3fc; text-decoration: none; }
+    @media (max-width: 640px) {
+      .hero { padding: 32px 22px; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Мой Лаунчер</h1>
-    <p>Скачай последнюю версию и играй</p>
-    <a class="btn" href="launchers/launcher.exe" download>Скачать</a>
-    <div class="version">Версия 1.0.0</div>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#">
+        <img src="paradox-icon.png" alt="Paradox">
+        <div>
+          <strong>PARADOX LAUNCHER</strong>
+          <small>MINECRAFT 1.20.1 · FORGE</small>
+        </div>
+      </a>
+      <a class="discord-top" href="https://discord.gg/2SV83EtTSK" target="_blank" rel="noopener">
+        Discord сервер
+      </a>
+    </header>
+
+    <section class="hero">
+      <div class="pill">РЕЖИМ: ЗАХВАТ ТОЧКИ · v1.0.0</div>
+      <h1>Одна кнопка.<br>И ты в <span>Paradox</span>.</h1>
+      <p class="lead">
+        Лёгкий и быстрый лаунчер на Rust + Tauri. Java 17, Forge 1.20.1, моды оптимизации и сборка «Захват точки» устанавливаются и обновляются автоматически.
+      </p>
+      <div class="dl-grid">
+        <a class="btn btn-primary" href="https://github.com/markkislak69-byte/dvizhuhakraft/releases/latest/download/Paradox.Launcher_1.0.0_x64-setup.exe">
+          <div>Скачать для Windows<small>Windows 10/11 (x64 · 9.3 MB)</small></div>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/markkislak69-byte/dvizhuhakraft/releases/latest/download/Paradox.Launcher_1.0.0_universal.dmg">
+          <div>Скачать для macOS<small>Universal: Apple Silicon & Intel</small></div>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/markkislak69-byte/dvizhuhakraft/releases/latest/download/Paradox.Launcher.Meow_1.0.0_x64.dmg">
+          <div>Paradox Meow (Intel Mac)<small>macOS x86_64</small></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="card">
+        <h3>Автообновление сборки</h3>
+        <p>Лаунчер сам докачивает свежие моды, ганпаки и обновления — тебе не нужно ничего переустанавливать вручную.</p>
+      </div>
+      <div class="card">
+        <h3>Максимум FPS</h3>
+        <p>Встроены ModernFix, FerriteCore и Embeddium + переключатель FPS-профилей и умный подбор ОЗУ под твой ПК.</p>
+      </div>
+      <div class="card">
+        <h3>Свой стиль и 3D-скин</h3>
+        <p>8 градиентных тем (синхронизируются с меню игры), обычный и пиксельный стили, видео-фон и 3D-превью скина.</p>
+      </div>
+      <div class="card">
+        <h3>Комфорт и диагностика</h3>
+        <p>Галерея скриншотов, шпаргалка управления TaCZ / Superb Warfare, авторазбор крашей и кнопка «Починить клиент».</p>
+      </div>
+    </section>
+
+    <footer>
+      Developed by Tr1s · <a href="https://discord.gg/2SV83EtTSK" target="_blank" rel="noopener">Discord Paradox</a> · <a href="https://github.com/markkislak69-byte/dvizhuhakraft/releases" target="_blank" rel="noopener">Все релизы</a>
+    </footer>
   </div>
 </body>
 </html>
