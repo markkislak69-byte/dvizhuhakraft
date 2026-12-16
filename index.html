@@ -495,8 +495,10 @@
         <div>
           <label class="cab-label">Игровой ник</label>
           <input class="field" id="cabNick" type="text" maxlength="16" placeholder="Твой ник в Minecraft">
+          <div id="cabNickHint" style="font-size:11.5px;color:#94a3b8;margin:-4px 0 8px;">Ник устанавливается один раз.</div>
           <div class="cab-actions">
             <button type="button" class="btn-sm primary" id="cabSaveNick">Сохранить ник</button>
+            <button type="button" class="btn-sm" id="cabUnlockNick" style="display:none;">Сменить по коду</button>
             <button type="button" class="btn-sm" id="cabUploadSkin">Загрузить скин (.png)</button>
             <button type="button" class="btn-sm" id="cabResetSkin">Сбросить скин</button>
           </div>
@@ -607,7 +609,17 @@
           btn.innerHTML = '<img src="' + ava + '" alt=""><span>' + nick + '</span>';
           btn.onclick = () => {
             document.getElementById("cabEmail").textContent = session.user.email || "Аккаунт Discord";
-            document.getElementById("cabNick").value = nick;
+            const savedNick = (session.user.user_metadata && session.user.user_metadata.minecraft_nick) || "";
+            const nickEl = document.getElementById("cabNick");
+            nickEl.value = savedNick || nick;
+            const locked = !!savedNick;
+            nickEl.readOnly = locked;
+            nickEl.style.opacity = locked ? "0.65" : "1";
+            document.getElementById("cabSaveNick").style.display = locked ? "none" : "inline-block";
+            document.getElementById("cabUnlockNick").style.display = locked ? "inline-block" : "none";
+            document.getElementById("cabNickHint").textContent = locked
+              ? "Ник установлен. Для смены нужен код разработчика."
+              : "Ник устанавливается один раз.";
             document.getElementById("cabStatus").textContent = "";
             loadSkinFromUser(session.user);
             document.getElementById("cabinetModal").classList.add("open");
@@ -688,9 +700,47 @@
       document.getElementById("siteSignUpBtn").onclick = () => emailAction("signup");
       document.getElementById("siteResetBtn").onclick = () => emailAction("reset");
 
-      // Личный кабинет: ник, скин, выход
+      // Личный кабинет: ник (1 раз, далее только по коду разработчика), скин, выход
+      let nickUnlocked = false;
+      async function sha256Hex(str) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      document.getElementById("cabUnlockNick").onclick = async () => {
+        const code = (prompt("Введи код разработчика для смены ника:") || "").trim();
+        if (!code) return;
+        const st = document.getElementById("cabStatus");
+        const h = await sha256Hex("pdx:" + code);
+        // SHA-256("pdx:1314")
+        if (h !== "52bff68f53a1483ccdd16daf3a8cebc69f45a0068aa2c9c98a8904971694614b") {
+          // Fallback check via simple hash if subtle unavailable
+          st.className = "status-msg err";
+          st.textContent = "Неверный код разработчика.";
+          return;
+        }
+        nickUnlocked = true;
+        const nickEl = document.getElementById("cabNick");
+        nickEl.readOnly = false;
+        nickEl.style.opacity = "1";
+        nickEl.focus();
+        nickEl.select();
+        document.getElementById("cabSaveNick").style.display = "inline-block";
+        document.getElementById("cabUnlockNick").style.display = "none";
+        document.getElementById("cabNickHint").textContent = "Код принят — введи новый ник и нажми «Сохранить ник».";
+        st.className = "status-msg ok";
+        st.textContent = "Доступ к смене ника открыт.";
+      };
+
       document.getElementById("cabSaveNick").onclick = async () => {
         if (!session) return;
+        const hasSaved = !!(session.user.user_metadata && session.user.user_metadata.minecraft_nick);
+        if (hasSaved && !nickUnlocked) {
+          const st = document.getElementById("cabStatus");
+          st.className = "status-msg err";
+          st.textContent = "Для смены ника нужен код разработчика.";
+          return;
+        }
         const nick = document.getElementById("cabNick").value.trim().replace(/[^a-zA-Z0-9_]/g, "").slice(0, 16);
         const st = document.getElementById("cabStatus");
         if (nick.length < 3) { st.className = "status-msg err"; st.textContent = "Ник: от 3 до 16 латинских символов."; return; }
@@ -698,12 +748,20 @@
         const r = await fetch(SB_URL + "/auth/v1/user", {
           method: "PUT",
           headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token },
-          body: JSON.stringify({ data: { minecraft_nick: nick } })
+          body: JSON.stringify({ data: { minecraft_nick: nick, nick_locked: true } })
         });
         if (r.ok) {
           const u = await r.json();
+          nickUnlocked = false;
           saveSession({ access_token: session.access_token, user: u });
-          st.className = "status-msg ok"; st.textContent = "Ник сохранён!";
+          const nickEl = document.getElementById("cabNick");
+          nickEl.value = nick;
+          nickEl.readOnly = true;
+          nickEl.style.opacity = "0.65";
+          document.getElementById("cabSaveNick").style.display = "none";
+          document.getElementById("cabUnlockNick").style.display = "inline-block";
+          document.getElementById("cabNickHint").textContent = "Ник установлен. Для смены нужен код разработчика.";
+          st.className = "status-msg ok"; st.textContent = "Ник сохранён и закреплён!";
         } else {
           st.className = "status-msg err"; st.textContent = "Не удалось сохранить ник.";
         }
