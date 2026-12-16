@@ -398,7 +398,7 @@
         </div>
       </a>
       <div class="header-right">
-        <a class="nav-pill discord hide-sm" href="https://discord.gg/2SV83EtTSK" target="_blank" rel="noopener">Discord</a>
+        <a class="nav-pill discord hide-sm" id="headerDiscordBadge" href="https://discord.gg/2SV83EtTSK" target="_blank" rel="noopener">Discord</a>
         <button type="button" class="account-btn guest" id="headerAccountBtn">Войти</button>
       </div>
     </header>
@@ -442,6 +442,16 @@
       <div class="card">
         <h3>Свой стиль и комфорт</h3>
         <p>8 градиентных тем, 3D-превью скина, галерея скриншотов, бэкап управления и умный разбор крашей.</p>
+      </div>
+    </section>
+
+    <section id="newsSection" style="margin-top:26px;">
+      <div class="card" style="padding:24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <h3 style="margin:0;font-size:18px;">Последние новости из Discord</h3>
+          <span id="botStatusPill" class="mod-tag" style="border-color:rgba(74,222,128,0.45);color:#86efac;">Бот Paradox: онлайн</span>
+        </div>
+        <div id="newsList" style="display:grid;gap:12px;"></div>
       </div>
     </section>
 
@@ -769,6 +779,35 @@
           document.getElementById("resetForm").style.display = "none";
           document.getElementById("authModal").classList.add("open");
         }
+      })();
+
+      // Живые новости и онлайн Discord из бота Paradox (status.json)
+      (async () => {
+        try {
+          const r = await fetch("status.json?t=" + Date.now());
+          if (!r.ok) return;
+          const d = await r.json();
+          const db = document.getElementById("headerDiscordBadge");
+          if (db && d.discord_members > 0) {
+            db.textContent = "Discord · " + d.discord_online + " онлайн / " + d.discord_members;
+          }
+          const pill = document.getElementById("botStatusPill");
+          if (pill) {
+            pill.textContent = d.discord_members > 0
+              ? ("Бот Paradox: онлайн · " + d.discord_online + " в сети")
+              : "Бот Paradox: онлайн";
+          }
+          const list = document.getElementById("newsList");
+          if (list && Array.isArray(d.news) && d.news.length) {
+            list.innerHTML = d.news.map(n =>
+              '<div style="padding:14px 16px;border-radius:14px;background:rgba(7,10,19,0.68);border:1px solid rgba(148,163,214,0.16);">' +
+              '<div style="display:flex;justify-content:space-between;font-size:12px;color:#7dd3fc;margin-bottom:6px;"><b>' +
+              (n.author || "Paradox") + '</b><span style="color:#64748b;">' + (n.date || "") + '</span></div>' +
+              '<div style="font-size:13.5px;line-height:1.55;color:#cbd5e1;white-space:pre-wrap;">' +
+              String(n.text || "").replace(/</g, "&lt;") + '</div></div>'
+            ).join("");
+          }
+        } catch (_) {}
       })();
 
       // 3D-превью скина в личном кабинете
